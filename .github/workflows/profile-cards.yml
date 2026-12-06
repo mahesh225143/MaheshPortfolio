@@ -33,14 +33,21 @@ jobs:
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: python profile/render.py
 
+      - name: Generate 3D Contribution City
+        uses: yoshi389111/github-profile-3d-contrib@latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          USERNAME: ${{ github.repository_owner }}
+          SETTING_JSON: profile/city-setting.json
+
       - name: Commit updated cards if changed
         run: |
-          if [ -n "$(git status --porcelain profile/cards)" ]; then
+          if [ -n "$(git status --porcelain profile/cards profile-3d-contrib)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add profile/cards
+            git add profile/cards profile-3d-contrib
             git commit -m "chore: update profile SVG cards"
             git push
           else
-            echo "No changes in profile/cards"
+            echo "No changes in profile/cards or profile-3d-contrib"
           fi

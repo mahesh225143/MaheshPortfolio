@@ -1355,6 +1355,191 @@ def build_header(data: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Card 1b: Swinging Holographic Lanyard ID Badge + Build Focus (1280 x 430)
+# ---------------------------------------------------------------------------
+
+def build_id_badge(data: dict[str, Any]) -> str:
+    card = Card(1280, 430)
+
+    # Gradients & clips for metallic clasp, gold chip, portrait, and warm holographic foil
+    card.add_def(
+        '<linearGradient id="metalClasp" x1="0%" y1="0%" x2="100%" y2="0%">'
+        '<stop offset="0%" stop-color="#525866"/>'
+        '<stop offset="45%" stop-color="#E5E7EB"/>'
+        '<stop offset="100%" stop-color="#4B5563"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="goldChip" x1="0%" y1="0%" x2="100%" y2="100%">'
+        '<stop offset="0%" stop-color="#FFF2B8"/>'
+        f'<stop offset="50%" stop-color="{BUTTER}"/>'
+        '<stop offset="100%" stop-color="#C88719"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="holoFoil" x1="0%" y1="0%" x2="100%" y2="100%">'
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>'
+        f'<stop offset="32%" stop-color="{TANGERINE}" stop-opacity="0.16"/>'
+        f'<stop offset="48%" stop-color="{BUTTER}" stop-opacity="0.22"/>'
+        f'<stop offset="64%" stop-color="{SAGE}" stop-opacity="0.16"/>'
+        f'<stop offset="78%" stop-color="{BLUSH}" stop-opacity="0.14"/>'
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="travelGlow" x1="0%" y1="0%" x2="100%" y2="100%">'
+        f'<stop offset="0%" stop-color="{TANGERINE}"/>'
+        f'<stop offset="50%" stop-color="{BUTTER}"/>'
+        f'<stop offset="100%" stop-color="{SAGE}"/>'
+        "</linearGradient>"
+    )
+    card.add_def('<clipPath id="idCardClip"><rect x="-116" y="100" width="232" height="288" rx="16"/></clipPath>')
+    card.add_def('<clipPath id="idPhotoClip"><rect x="-48" y="136" width="96" height="96" rx="14"/></clipPath>')
+
+    # Subtle dot grid background inside card
+    card.add_def(
+        '<pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="428" fill="url(#dotGrid)" opacity="0.45"/>')
+
+    # Left panel container behind lanyard
+    card.add(f'<rect x="28" y="24" width="408" height="382" rx="16" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    card.add(f'<circle cx="232" cy="18" r="7" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="2"/>')
+
+    # Damped pendulum swing + drop-in entrance via SMIL (explicit 0,0 pivot)
+    swing_anim = "" if STATIC else (
+        '<animateTransform attributeName="transform" type="rotate" '
+        'values="-6 0 0;4.5 0 0;-3 0 0;1.8 0 0;-0.8 0 0;0 0;0 0;-3.5 0 0;2.4 0 0;-1.2 0 0;0 0" '
+        'keyTimes="0;0.10;0.20;0.30;0.40;0.50;0.66;0.74;0.82;0.91;1" '
+        'dur="10s" repeatCount="indefinite"/>'
+    )
+    drop_anim = "" if STATIC else (
+        '<animateTransform attributeName="transform" type="translate" additive="sum" '
+        'values="0 -48;0 0;0 0" keyTimes="0;0.09;1" dur="10s" repeatCount="indefinite"/>'
+    )
+
+    # Barcode deterministic bars
+    bars_xml: list[str] = []
+    bx = -86.0
+    widths = [2, 4, 1.5, 3, 2, 5, 1.5, 2.5, 4, 2, 1.5, 3.5, 2, 4.5, 1.5, 3, 2, 2.5, 4, 1.5, 3, 2, 4, 2, 1.5, 3, 2.5, 4, 2, 3, 1.5, 2]
+    for i, bw in enumerate(widths):
+        if bx + bw > 86.0:
+            break
+        if i % 2 == 0 or bw >= 3:
+            bars_xml.append(f'<rect x="{bx:.1f}" y="324" width="{bw:.1f}" height="24" fill="{TEXT}" opacity="0.88"/>')
+        bx += bw + 2.1
+
+    # Traveling light around portrait frame (perimeter ~ 360)
+    perim_anim = "" if STATIC else (
+        '<animate attributeName="stroke-dashoffset" from="0" to="-360" dur="3.6s" repeatCount="indefinite"/>'
+    )
+    foil_anim = "" if STATIC else (
+        '<animateTransform attributeName="transform" type="translate" '
+        'values="-260 -80;280 80;-260 -80" dur="6.5s" repeatCount="indefinite"/>'
+    )
+
+    card.add(
+        f'<g transform="translate(232, 18)">'
+        f"<g>"
+        f"{swing_anim}{drop_anim}"
+        # Lanyard strap with printed text
+        f'<rect x="-17" y="0" width="34" height="82" rx="5" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1.2"/>'
+        f'<line x1="-11" y1="4" x2="-11" y2="78" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.75"/>'
+        f'<line x1="11" y1="4" x2="11" y2="78" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.75"/>'
+        + card.mono(0, 44, "MAHESH", size=8.5, fill=TEXT, anchor="middle", extra='transform="rotate(-90 0 44)"')
+        # Metal clasp
+        + f'<rect x="-12" y="76" width="24" height="16" rx="4" fill="url(#metalClasp)"/>'
+        f'<rect x="-6" y="88" width="12" height="18" rx="4" fill="none" stroke="url(#metalClasp)" stroke-width="3.2"/>'
+        # ID Card body
+        f'<g clip-path="url(#idCardClip)">'
+        f'<rect x="-116" y="100" width="232" height="288" rx="16" fill="#14161A"/>'
+        f'<rect x="-116" y="100" width="232" height="5" fill="{TANGERINE}"/>'
+        # Slot punch
+        f'<rect x="-22" y="109" width="44" height="6" rx="3" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>'
+        # Top badge header
+        + card.mono(-98, 127, "ID #MP-225143", size=9.5, fill=MUTED)
+        + f'<circle cx="72" cy="123.5" r="3.5" fill="{SAGE}"/>'
+        + card.mono(80, 127, "LIVE", size=9.5, fill=SAGE)
+        # Portrait + traveling perimeter light
+        + f'<image href="{data["avatar_uri"]}" x="-48" y="136" width="96" height="96" '
+        f'clip-path="url(#idPhotoClip)" preserveAspectRatio="xMidYMid slice"/>'
+        f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="{BORDER}" stroke-width="1.5"/>'
+        f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="url(#travelGlow)" stroke-width="2.5" '
+        f'stroke-dasharray="72 288" stroke-linecap="round">{perim_anim}</rect>'
+        # Gold EMV chip
+        + f'<rect x="-94" y="246" width="32" height="22" rx="4.5" fill="url(#goldChip)" stroke="#8A5A08" stroke-width="0.8"/>'
+        f'<line x1="-94" y1="257" x2="-62" y2="257" stroke="#7A4F06" stroke-width="0.8"/>'
+        f'<line x1="-83" y1="246" x2="-83" y2="268" stroke="#7A4F06" stroke-width="0.8"/>'
+        f'<line x1="-73" y1="246" x2="-73" y2="268" stroke="#7A4F06" stroke-width="0.8"/>'
+        # Name & role
+        + card.text(-52, 258, "Mahesh Kumar P.", font="b700", size=16.5, fill=TEXT)
+        + card.mono(-52, 274, "MERN & Workfront", size=10.5, fill=TANGERINE)
+        + card.mono(0, 304, "HYDERABAD · INDIA", size=10, fill=MUTED, anchor="middle", letter_spacing=1.0)
+        # Barcode
+        + "".join(bars_xml)
+        + card.mono(0, 366, "MAHESH-225143-DEV", size=9.5, fill=MUTED, anchor="middle", letter_spacing=1.2)
+        # Warm holographic foil sweep
+        + f'<rect x="-140" y="70" width="160" height="350" transform="rotate(22)" fill="url(#holoFoil)">{foil_anim}</rect>'
+        + "</g>"
+        f'<rect x="-116" y="100" width="232" height="288" rx="16" stroke="{BORDER}" stroke-width="1.5"/>'
+        f"</g></g>"
+    )
+
+    # Right column: What I Build + Daily Focus Rings
+    rx = 466.0
+    card.add(card.mono(rx, 46, "~/now", size=12, fill=TANGERINE))
+    card.add(card.text(rx, 76, "What I Build & Daily Focus", font="b800", size=24, fill=TEXT))
+
+    capabilities = [
+        ("react", "Full Stack MERN Engineering", "React.js, Redux, Node.js, Express & optimized MongoDB apps", TANGERINE),
+        ("adobe", "Adobe Workfront & Fusion", "Enterprise workflows, Salesforce sync, WBS & CRM/DAM automation", BUTTER),
+        ("docker", "Secure APIs & Cloud CI/CD", "RESTful APIs, JWT RBAC, Razorpay, Docker & GitHub Actions", SAGE),
+    ]
+    cy = 98.0
+    for slug, title, sub, col in capabilities:
+        card.add(f'<rect x="{rx}" y="{cy}" width="780" height="64" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{rx + 14}" y="{cy + 12}" width="40" height="40" rx="10" fill="{SURFACE_ALT}" stroke="{col}" stroke-opacity="0.55" stroke-width="1.2"/>')
+        card.add(card.icon(slug, rx + 23, cy + 21, 22, color=col))
+        card.add(card.text(rx + 68, cy + 28, title, font="b700", size=15.5, fill=TEXT))
+        card.add(card.mono(rx + 68, cy + 48, sub, size=11.5, fill=MUTED))
+        cy += 76.0
+
+    # 3 Daily Rings at bottom right
+    rings = [
+        ("CODE", "MERN & APIs", 0.88, TANGERINE),
+        ("AUTOMATE", "Fusion Flows", 0.92, BUTTER),
+        ("SHIP", "CI/CD & Scale", 0.84, SAGE),
+    ]
+    ry = 330.0
+    ring_w = 248.0
+    ring_r = 21.0
+    circ = 2 * math.pi * ring_r
+    for i, (r_lbl, r_sub, pct, col) in enumerate(rings):
+        bx = rx + i * (ring_w + 18.0)
+        rcx = bx + 36.0
+        rcy = ry + 38.0
+        target_off = circ * (1.0 - pct)
+        card.add(f'<rect x="{bx}" y="{ry}" width="{ring_w}" height="76" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<circle cx="{rcx}" cy="{rcy}" r="{ring_r}" stroke="{SURFACE_ALT}" stroke-width="5"/>')
+        ring_anim = "" if STATIC else (
+            f'<animate attributeName="stroke-dashoffset" values="{circ:.1f};{target_off:.1f};{target_off:.1f}" '
+            f'keyTimes="0;0.35;1" dur="6s" begin="{i * 0.2:.1f}s" repeatCount="indefinite"/>'
+        )
+        card.add(
+            f'<circle cx="{rcx}" cy="{rcy}" r="{ring_r}" stroke="{col}" stroke-width="5" '
+            f'stroke-linecap="round" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{target_off:.1f}" '
+            f'transform="rotate(-90 {rcx} {rcy})">{ring_anim}</circle>'
+        )
+        card.add(card.mono(rcx, rcy + 4, f"{int(pct * 100)}%", size=10, fill=TEXT, anchor="middle"))
+        card.add(card.text(bx + 72, ry + 34, r_lbl, font="b800", size=14, fill=col))
+        card.add(card.mono(bx + 72, ry + 54, r_sub, size=11.5, fill=MUTED))
+
+    return card.render()
+
+
+# ---------------------------------------------------------------------------
 # Card 2: About as a Chat App (1280 x 590)
 # ---------------------------------------------------------------------------
 
@@ -2831,6 +3016,7 @@ def main() -> None:
     data = fetch_github_data()
 
     write_card("01-header.svg", build_header(data))
+    write_card("01b-id-badge.svg", build_id_badge(data))
     write_card("02-about.svg", build_about(data))
     write_card("03-tech-stack.svg", build_tech_stack())
     write_card("04a-stats.svg", build_stats(data))

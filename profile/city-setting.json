@@ -1,0 +1,19 @@
+[
+  {
+    "type": "normal",
+    "fileName": "profile-city.svg",
+    "backgroundColor": "#0F1012",
+    "foregroundColor": "#F3EEE6",
+    "strongColor": "#FF8A3D",
+    "weakColor": "#A29C94",
+    "radarColor": "#FFD45C",
+    "growingAnimation": true,
+    "contribColors": [
+      "#1C1E22",
+      "#2E4429",
+      "#4C7A38",
+      "#8FD694",
+      "#FF8A3D"
+    ]
+  }
+]
