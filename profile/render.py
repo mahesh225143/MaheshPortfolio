@@ -1130,308 +1130,202 @@ def fmt_date_short(iso: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Card 1: Header (1280 x 400)
+# Card 1: Hero Viewfinder Banner (1280 x 470 — Shinobi HUD + Naruto Boy)
 # ---------------------------------------------------------------------------
 
 def build_header(data: dict[str, Any]) -> str:
-    card = Card(1280, 400)
-    cx, cy = 196.0, 184.0
-    avatar_r = 86.0
+    card = Card(1280, 470)
 
-    # Subtle ambient background glow on left
+    # Subtle dot texture
+    card.add_def(
+        '<pattern id="hdrDots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="468" fill="url(#hdrDots)" opacity="0.45"/>')
+
+    # Gradients for hero name, ambient glow, viewfinder scan, and edge fade mask
+    card.add_def(
+        '<linearGradient id="nameGrad1" x1="0%" y1="0%" x2="100%" y2="0%">'
+        f'<stop offset="0%" stop-color="{BUTTER}"/>'
+        f'<stop offset="55%" stop-color="{TANGERINE}"/>'
+        '<stop offset="100%" stop-color="#FF6B2B"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="nameGrad2" x1="0%" y1="0%" x2="100%" y2="0%">'
+        f'<stop offset="0%" stop-color="{TANGERINE}"/>'
+        f'<stop offset="60%" stop-color="{BUTTER}"/>'
+        f'<stop offset="100%" stop-color="{TANGERINE}"/>'
+        "</linearGradient>"
+    )
     card.add_def(
         '<radialGradient id="hdrGlow" cx="50%" cy="50%" r="50%">'
-        f'<stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.14"/>'
-        f'<stop offset="65%" stop-color="{BUTTER}" stop-opacity="0.04"/>'
+        f'<stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.22"/>'
+        f'<stop offset="55%" stop-color="{BUTTER}" stop-opacity="0.06"/>'
         f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
         "</radialGradient>"
     )
     card.add_def(
-        '<linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
-        f'<stop offset="0%" stop-color="{TANGERINE}"/>'
-        f'<stop offset="50%" stop-color="{BUTTER}"/>'
-        f'<stop offset="100%" stop-color="{SAGE}"/>'
-        "</linearGradient>"
+        '<radialGradient id="edgeFade" cx="50%" cy="48%" r="50%">'
+        '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>'
+        '<stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.96"/>'
+        '<stop offset="92%" stop-color="#FFFFFF" stop-opacity="0.35"/>'
+        '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
+        "</radialGradient>"
     )
+    card.add_def('<mask id="heroPortraitMask"><rect x="772" y="34" width="424" height="398" rx="22" fill="url(#edgeFade)"/></mask>')
     card.add_def(
         '<linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="100%">'
         '<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0"/>'
-        f'<stop offset="45%" stop-color="{BUTTER}" stop-opacity="0.0"/>'
-        '<stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.55"/>'
-        f'<stop offset="55%" stop-color="{TANGERINE}" stop-opacity="0.15"/>'
+        '<stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.35"/>'
         '<stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>'
         "</linearGradient>"
     )
-    card.add_def(
-        f'<clipPath id="avatarClip"><circle cx="0" cy="0" r="{avatar_r}"/></clipPath>'
+
+    # Background subtle giant Konoha swirl watermark in center
+    card.add(
+        '<path d="M510 285 c12 -18 38 -18 44 2 c6 24 -20 48 -50 48 c-36 0 -60 -30 -54 -66 '
+        'c6 -42 48 -66 90 -54" stroke="#FF8A3D" stroke-opacity="0.055" stroke-width="18" '
+        'stroke-linecap="round" fill="none"/>'
     )
 
-    card.add(f'<circle cx="{cx}" cy="{cy}" r="185" fill="url(#hdrGlow)"/>')
+    # ---- LEFT COLUMN (lx = 48..690) ----
+    lx = 48.0
+    p1 = "shinobi@konoha:~$ "
+    p2 = "summon --profile"
+    w_p1 = FONTS.measure(p1, "mono", 14)
+    w_p2 = FONTS.measure(p2, "mono", 14)
+    card.add(card.mono(lx, 46, p1, size=14, fill=SAGE))
+    card.add(card.mono(lx + w_p1, 46, p2, size=14, fill=TANGERINE))
+    cur_blink = "" if STATIC else '<animate attributeName="opacity" values="1;1;0.15;1" dur="1.1s" repeatCount="indefinite"/>'
+    card.add(f'<rect x="{lx + w_p1 + w_p2 + 8:.1f}" y="34" width="8" height="15" rx="1.5" fill="#2FD48A">{cur_blink}</rect>')
 
-    # HUD Viewfinder corner brackets around avatar zone (Meghamittal0920 hero style)
-    vx0, vy0, vx1, vy1 = 22.0, 22.0, 368.0, 344.0
-    bk = 18.0
+    if data["is_sample_github"] or data["is_sample_calendar"]:
+        sp_w = FONTS.measure("SAMPLE DATA", "mono", 10) + 18
+        sp_xml, _ = card.pill(716 - sp_w, 28, "SAMPLE DATA", size=10, fg=BUTTER, bg=SURFACE_ALT, stroke=BORDER, height=22)
+        card.add(sp_xml)
+
+    # Greeting + Large Gradient Name
+    card.add(card.text(lx, 90, "Hi, I'm", font="b700", size=22, fill=TEXT))
+    card.add(card.text(lx, 150, PROFILE["name_lines"][0], font="b800", size=60, fill="url(#nameGrad1)", letter_spacing=-1.4))
+    card.add(card.text(lx, 210, PROFILE["name_lines"][1], font="b800", size=60, fill="url(#nameGrad2)", letter_spacing=-1.4))
+
+    # Accent underline below name (clear of descenders)
+    card.add(f'<rect x="{lx}" y="232" width="128" height="4" rx="2" fill="{TANGERINE}"/>')
+    card.add(f'<rect x="{lx + 134}" y="232" width="54" height="4" rx="2" fill="{BUTTER}"/>')
+
+    # Konoha swirl icon + cycling role subtitle
+    sw_y = 268.0
+    card.add(
+        f'<g transform="translate({lx + 9},{sw_y - 6})">'
+        f'<path d="M0 0 c2 -3 6 -3 7 0 c1 4 -3 8 -8 8 c-6 0 -10 -5 -9 -11 c1 -7 8 -11 15 -9" '
+        f'stroke="{TANGERINE}" stroke-width="2" stroke-linecap="round" fill="none"/>'
+        f"</g>"
+    )
+    roles = PROFILE["roles"]
+    role_x = lx + 26.0
+    if STATIC:
+        card.add(card.text(role_x, sw_y, roles[0], font="b700", size=19, fill=TEXT))
+    else:
+        cycle_dur = 16.0
+        for idx, role in enumerate(roles):
+            rw = FONTS.measure(role, "b700", 19)
+            clip_id = f"heroRoleClip{idx}"
+            card.add_def(
+                f'<clipPath id="{clip_id}"><rect x="{role_x}" y="{sw_y - 22}" width="0" height="28">'
+                f'<animate attributeName="width" dur="{cycle_dur}s" repeatCount="indefinite" '
+                f'keyTimes="0;{idx*0.25:.3f};{idx*0.25+0.06:.3f};{idx*0.25+0.20:.3f};{idx*0.25+0.24:.3f};1" '
+                f'values="0;0;{rw + 6:.1f};{rw + 6:.1f};0;0"/>'
+                f"</rect></clipPath>"
+            )
+            card.add(f'<g clip-path="url(#{clip_id})">' + card.text(role_x, sw_y, role, font="b700", size=19, fill=TEXT) + "</g>")
+
+    # Tagline + location/college meta line
+    card.add(card.text(lx, 302, "Turning anime energy into scalable MERN apps & enterprise workflows —", font="b500", size=14.5, fill=MUTED))
+    card.add(card.text(lx, 322, "one commit at a time.", font="b500", size=14.5, fill=MUTED))
+    card.add(card.mono(lx, 344, f"{PROFILE['location']} · Deloitte · B.Tech CSE (2018–2022)", size=11.5, fill=SAGE))
+
+    # 4 Glassmorphic Stat Pills (REPOS, CONTR., LC SOLVED, OPEN TO COLLAB)
+    lc_solved = COMPETITIVE_PLATFORMS[0]["metric"].split()[0]
+    pills = [
+        (fmt_num(data["repos"]), "REPOS", TANGERINE),
+        (fmt_num(data["yearly_contributions"]), "CONTR.", BUTTER),
+        (lc_solved, "LC SOLVED", BLUSH),
+    ]
+    px = lx
+    py = 362.0
+    for val, lbl, col in pills:
+        pw = 114.0
+        card.add(f'<rect x="{px}" y="{py}" width="{pw}" height="52" rx="11" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(card.text(px + 14, py + 26, val, font="b800", size=19, fill=TEXT))
+        card.add(card.mono(px + 14, py + 43, lbl, size=9.5, fill=col))
+        px += pw + 12.0
+
+    # Green-bordered OPEN TO COLLAB pill
+    card.add(f'<rect x="{px}" y="{py}" width="172" height="52" rx="11" fill="#10221A" stroke="#2FD48A" stroke-opacity="0.55" stroke-width="1.2"/>')
+    card.add(f'<circle cx="{px + 20}" cy="{py + 26}" r="4" fill="#2FD48A"/>')
+    card.add(card.mono(px + 34, py + 23, "OPEN TO", size=10.5, fill="#2FD48A"))
+    card.add(card.mono(px + 34, py + 39, "COLLAB", size=10.5, fill="#2FD48A"))
+
+    # Bottom NINDO quote strip
+    card.add(card.mono(lx, 442, "NINDO  ·", size=11, fill=MUTED))
+    card.add(card.mono(lx + 70, 442, '"I don\'t just watch anime. I summon workflows."', size=11, fill=TANGERINE))
+
+    # ---- RIGHT COLUMN: HUD Camera Viewfinder + Naruto Anime Boy Portrait ----
+    cx, cy = 984.0, 232.0
+    card.add(f'<circle cx="{cx}" cy="{cy}" r="220" fill="url(#hdrGlow)"/>')
+
+    # Portrait inside radial edge-fade mask
+    portrait_uri = data.get("id_portrait_uri", data["avatar_uri"])
+    scan_el = "" if STATIC else (
+        '<rect x="740" y="34" width="110" height="400" fill="url(#scanGrad)">'
+        '<animateTransform attributeName="transform" type="translate" '
+        'values="-140 0;560 0;560 0" keyTimes="0;0.45;1" dur="5.5s" repeatCount="indefinite"/>'
+        '</rect>'
+    )
+    card.add(
+        f'<g mask="url(#heroPortraitMask)">'
+        f'<image href="{portrait_uri}" x="772" y="34" width="424" height="398" preserveAspectRatio="xMidYMid slice"/>'
+        f"{scan_el}"
+        f"</g>"
+    )
+
+    # HUD Viewfinder corner brackets
+    vx0, vy0, vx1, vy1 = 744.0, 32.0, 1226.0, 434.0
+    bk = 26.0
     card.add(
         f'<path d="M{vx0} {vy0+bk} V{vy0} H{vx0+bk} '
         f'M{vx1-bk} {vy0} H{vx1} V{vy0+bk} '
         f'M{vx0} {vy1-bk} V{vy1} H{vx0+bk} '
         f'M{vx1-bk} {vy1} H{vx1} V{vy1-bk}" '
-        f'stroke="{TANGERINE}" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+        f'stroke="{TANGERINE}" stroke-opacity="0.85" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
     )
-    rec_anim = "" if STATIC else '<animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>'
-    card.add(f'<circle cx="{vx0 + 14}" cy="{vy0 + 14}" r="3.5" fill="#E2383F">{rec_anim}</circle>')
-    card.add(card.mono(vx0 + 24, vy0 + 17.5, "SHINOBI.SVG · LOOP", size=9.5, fill=MUTED))
 
-    # 52 radial bars showing weekly contributions in heat colors
-    weeks = data["weekly_totals"]
-    max_w = max(1, max(weeks))
-    bars_xml: list[str] = []
-    for i, w_val in enumerate(weeks):
-        deg = (i / 52.0) * 360.0 - 90.0
-        bar_len = 6.0 + (w_val / max_w) * 26.0
-        col = heat_color(w_val, max_w)
-        r_in = 130.0
-        bars_xml.append(
-            f'<rect x="{r_in:.1f}" y="-1.8" width="{bar_len:.1f}" height="3.6" rx="1.8" '
-            f'fill="{col}" transform="rotate({deg:.2f})"/>'
-        )
-    card.add(f'<g transform="translate({cx},{cy})">\n' + "\n".join(bars_xml) + "\n</g>")
-
-    # Dashed orbit circle + 8 orbiting tech logos
-    orbit_r = 114.0
+    # Subtle rotating shuriken icon in top-right corner of viewfinder
+    shuriken_anim = "" if STATIC else '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="8s" repeatCount="indefinite"/>'
     card.add(
-        f'<circle cx="{cx}" cy="{cy}" r="{orbit_r}" stroke="{BORDER}" '
-        f'stroke-width="1.3" stroke-dasharray="4 6"/>'
-    )
-    orbit_slugs = ["react", "nodedotjs", "mongodb", "adobe", "salesforce", "python", "docker", "typescript"]
-    orbit_items: list[str] = []
-    for i, slug in enumerate(orbit_slugs):
-        ang = (i / len(orbit_slugs)) * 2 * math.pi
-        ox = orbit_r * math.cos(ang)
-        oy = orbit_r * math.sin(ang)
-        ic_color = ICONS[slug]["hex"]
-        # Brighten very dark logos on dark pill
-        if slug in ("express", "github", "json"):
-            ic_color = TEXT
-        counter_rot = "" if STATIC else (
-            f'<animateTransform attributeName="transform" type="rotate" '
-            f'from="0" to="-360" dur="34s" repeatCount="indefinite"/>'
-        )
-        orbit_items.append(
-            f'<g transform="translate({ox:.2f},{oy:.2f})">'
-            f"<g>"
-            f"{counter_rot}"
-            f'<circle cx="0" cy="0" r="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1.2"/>'
-            f'{card.icon(slug, -7.5, -7.5, 15, color=ic_color)}'
-            f"</g></g>"
-        )
-    orbit_anim = "" if STATIC else (
-        f'<animateTransform attributeName="transform" type="rotate" '
-        f'from="0 {cx} {cy}" to="360 {cx} {cy}" dur="34s" repeatCount="indefinite"/>'
-    )
-    card.add(f'<g transform="translate({cx},{cy})">{"".join(orbit_items)}{orbit_anim}</g>')
-
-    # Spinning gradient ring around avatar
-    ring_anim = "" if STATIC else (
-        f'<animateTransform attributeName="transform" type="rotate" '
-        f'from="0" to="360" dur="10s" repeatCount="indefinite"/>'
-    )
-    card.add(
-        f'<g transform="translate({cx},{cy})">'
-        f'<circle cx="0" cy="0" r="95" stroke="url(#ringGrad)" stroke-width="4.5" '
-        f'stroke-dasharray="235 35 160 35" stroke-linecap="round">{ring_anim}</circle>'
-        f'<circle cx="0" cy="0" r="89" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>'
-        f"</g>"
+        f'<g transform="translate({vx1 - 28},{vy0 + 28})"><g>'
+        f'{shuriken_anim}'
+        f'<path d="M0 -11 L3 -3 L11 0 L3 3 L0 11 L-3 3 L-11 0 L-3 -3 Z" stroke="{SAGE}" stroke-opacity="0.65" stroke-width="1.4" fill="none"/>'
+        f'<circle cx="0" cy="0" r="2.2" fill="{BUTTER}"/>'
+        f'</g></g>'
     )
 
-    # Avatar mosaic (~450 tiles) + real photo crossfade + light scan sweep (14s loop)
-    tiles_xml: list[str] = []
-    for idx, t in enumerate(data["avatar_tiles"]):
-        if STATIC:
-            break
-        tiles_xml.append(
-            f'<rect x="{t["x"]:.2f}" y="{t["y"]:.2f}" width="{t["s"]:.2f}" height="{t["s"]:.2f}" '
-            f'fill="{t["color"]}" class="av-tile" '
-            f'style="--dx:{t["dx"]}px;--dy:{t["dy"]}px;--r:{t["rot"]}deg;animation-delay:{t["delay"]}s"/>'
-        )
+    # Bottom HUD overlay inside viewfinder: REC dot + SHINOBI.SVG + KONOHA · 12FPS · LOOP + scrubber bar
+    hud_y = vy1 - 24.0
+    rec_anim = "" if STATIC else '<animate attributeName="opacity" values="1;0.15;1" dur="1.1s" repeatCount="indefinite"/>'
+    card.add(f'<circle cx="{vx0 + 22}" cy="{hud_y - 4}" r="4" fill="#E2383F">{rec_anim}</circle>')
+    card.add(card.mono(vx0 + 34, hud_y, "SHINOBI.SVG", size=11, fill=TEXT))
+    card.add(card.mono(vx1 - 18, hud_y, "KONOHA · 12FPS · LOOP", size=10.5, fill=MUTED, anchor="end"))
 
-    photo_cls = "rm-show" if STATIC else "av-photo rm-show"
-    photo_op = "1" if STATIC else "0"
-    scan_el = "" if STATIC else (
-        '<rect x="-120" y="-110" width="90" height="220" fill="url(#scanGrad)" class="av-scan"/>'
+    # Scrubber progress bar along bottom edge of viewfinder
+    scrub_w = vx1 - vx0 - 44.0
+    card.add(f'<rect x="{vx0 + 22}" y="{vy1 - 12}" width="{scrub_w:.1f}" height="2.5" rx="1.25" fill="{BORDER}"/>')
+    scrub_anim = "" if STATIC else (
+        f'<animate attributeName="width" values="18;{scrub_w:.1f};18" keyTimes="0;0.92;1" dur="6s" repeatCount="indefinite"/>'
     )
-    card.add(
-        f'<g transform="translate({cx},{cy})" clip-path="url(#avatarClip)">'
-        f'<rect x="{-avatar_r}" y="{-avatar_r}" width="{avatar_r*2}" height="{avatar_r*2}" fill="{SURFACE}"/>'
-        + "\n".join(tiles_xml)
-        + f'<image href="{data["avatar_uri"]}" x="{-avatar_r}" y="{-avatar_r}" '
-        f'width="{avatar_r*2}" height="{avatar_r*2}" preserveAspectRatio="xMidYMid slice" '
-        f'opacity="{photo_op}" class="{photo_cls}"/>'
-        + scan_el
-        + "</g>"
-    )
-
-    # Small status bubble cleanly centered below avatar halo (never overlaps right column)
-    status_lbl = PROFILE["status"]
-    st_w = FONTS.measure(status_lbl, "mono", 10.5) + 32
-    st_xml, _ = card.pill(
-        cx - st_w / 2.0,
-        356.0,
-        status_lbl,
-        font="mono",
-        size=10.5,
-        fg=TEXT,
-        bg=SURFACE,
-        stroke=BORDER,
-        pad_x=9,
-        height=24,
-        dot=SAGE,
-    )
-    card.add(st_xml)
-
-    if not STATIC:
-        card.add_style(
-            """
-@keyframes tileLoop {
-  0%   { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }
-  12%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
-  38%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
-  74%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
-  88%  { opacity: 0.9; transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.8)) rotate(var(--r)) scale(0.45); }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }
-}
-@keyframes photoFade {
-  0%, 22% { opacity: 0; }
-  34%, 68% { opacity: 1; }
-  80%, 100% { opacity: 0; }
-}
-@keyframes scanSweep {
-  0%, 34% { opacity: 0; transform: translateX(-180px) skewX(-20deg); }
-  42%     { opacity: 1; }
-  58%     { opacity: 0; transform: translateX(220px) skewX(-20deg); }
-  100%    { opacity: 0; transform: translateX(220px) skewX(-20deg); }
-}
-.av-tile { transform-box: fill-box; transform-origin: center; animation: tileLoop 14s cubic-bezier(.22,.8,.36,1) infinite; }
-.av-photo { animation: photoFade 14s ease-in-out infinite; }
-.av-scan { animation: scanSweep 14s ease-in-out infinite; }
-"""
-        )
-
-    # Right column (x=392 .. 1236)
-    rx = 392.0
-    # Terminal prompt line: ~/github $ whoami
-    sp_adv = FONTS.measure(" ", "mono", 14)
-    t1 = card.mono(rx, 52, "~", size=14, fill=SAGE)
-    w1 = FONTS.measure("~", "mono", 14)
-    t2 = card.mono(rx + w1, 52, "/github", size=14, fill=MUTED)
-    w2 = FONTS.measure("/github", "mono", 14)
-    t3 = card.mono(rx + w1 + w2 + sp_adv, 52, "$", size=14, fill=TANGERINE)
-    w3 = FONTS.measure("$", "mono", 14)
-    t4 = card.mono(rx + w1 + w2 + sp_adv * 2 + w3, 52, "whoami", size=14, fill=TEXT)
-    card.add(t1 + t2 + t3 + t4)
-
-    if data["is_sample_github"] or data["is_sample_calendar"]:
-        sp_w = FONTS.measure("SAMPLE DATA", "mono", 10) + 18
-        sp_xml, _ = card.pill(1238 - sp_w, 34, "SAMPLE DATA", size=10, fg=BUTTER, bg=SURFACE_ALT, stroke=BORDER, height=22)
-        card.add(sp_xml)
-
-    # Name in Bricolage 800 at 70px (2 clean lines so 70px fits comfortably inside right column)
-    card.add(card.text(rx, 118, PROFILE["name_lines"][0], font="b800", size=70, fill=TEXT, letter_spacing=-1.5))
-    card.add(card.text(rx, 186, PROFILE["name_lines"][1], font="b800", size=70, fill=TANGERINE, letter_spacing=-1.5))
-
-    # Monospace typewriter cycling 4 roles with a tangerine block cursor
-    roles = PROFILE["roles"]
-    tw_y = 224.0
-    char_w = FONTS.measure("M", "mono", 16)
-    if STATIC:
-        role0 = roles[0]
-        rw = FONTS.measure(role0, "mono", 16)
-        card.add(card.mono(rx, tw_y, role0, size=16, fill=BUTTER))
-        card.add(f'<rect x="{rx + rw + 4:.1f}" y="{tw_y - 14:.1f}" width="9" height="18" rx="1.5" fill="{TANGERINE}"/>')
-    else:
-        # Each of the 4 roles occupies 25% of a 16s cycle, typing out via clipPath + moving cursor
-        cycle_dur = 16.0
-        for idx, role in enumerate(roles):
-            rw = len(role) * char_w
-            clip_id = f"twClip{idx}"
-            card.add_def(
-                f'<clipPath id="{clip_id}"><rect x="{rx}" y="{tw_y - 20}" width="0" height="26">'
-                f'<animate attributeName="width" dur="{cycle_dur}s" repeatCount="indefinite" '
-                f'keyTimes="0;{idx*0.25:.3f};{idx*0.25+0.07:.3f};{idx*0.25+0.20:.3f};{idx*0.25+0.24:.3f};1" '
-                f'values="0;0;{rw + 4:.1f};{rw + 4:.1f};0;0"/>'
-                f"</rect></clipPath>"
-            )
-            card.add(
-                f'<g clip-path="url(#{clip_id})">'
-                + card.mono(rx, tw_y, role, size=16, fill=BUTTER)
-                + "</g>"
-            )
-        # Animated tangerine block cursor synced to all 4 roles
-        kt = []
-        vals = []
-        for idx, role in enumerate(roles):
-            rw = len(role) * char_w
-            s = idx * 0.25
-            kt.extend([f"{s:.3f}", f"{s+0.07:.3f}", f"{s+0.20:.3f}", f"{s+0.24:.3f}"])
-            vals.extend([f"{rx:.1f}", f"{rx + rw + 4:.1f}", f"{rx + rw + 4:.1f}", f"{rx:.1f}"])
-        kt.append("1")
-        vals.append(f"{rx:.1f}")
-        card.add(
-            f'<rect x="{rx:.1f}" y="{tw_y - 14:.1f}" width="9" height="18" rx="1.5" fill="{TANGERINE}">'
-            f'<animate attributeName="x" dur="{cycle_dur}s" repeatCount="indefinite" '
-            f'keyTimes="{";".join(kt)}" values="{";".join(vals)}"/>'
-            f'<animate attributeName="opacity" dur="0.9s" repeatCount="indefinite" values="1;1;0.15;1"/>'
-            f"</rect>"
-        )
-
-    # Location, college, and learning lines with small drawn icons
-    info_y = 256.0
-    # Pin icon
-    card.add(
-        f'<g transform="translate({rx},{info_y - 12})">'
-        f'<path d="M7 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.3 4.5 8 4.5 8s4.5-4.7 4.5-8A4.5 4.5 0 0 0 7 1.5zm0 6.2a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z" fill="{TANGERINE}"/>'
-        f"</g>"
-    )
-    loc_txt = f"{PROFILE['location']}  ·  {PROFILE['experience']}"
-    card.add(card.text(rx + 22, info_y, loc_txt, font="b500", size=14, fill=TEXT))
-
-    # Mortarboard icon
-    info_y2 = 282.0
-    card.add(
-        f'<g transform="translate({rx},{info_y2 - 12})">'
-        f'<path d="M7 2L0.5 5.2L7 8.4L12.2 5.8V9.8H13.5V5.2L7 2ZM3 7.6V10.4C3 11.7 4.8 12.8 7 12.8C9.2 12.8 11 11.7 11 10.4V7.6L7 9.6L3 7.6Z" fill="{SAGE}"/>'
-        f"</g>"
-    )
-    card.add(card.text(rx + 22, info_y2, PROFILE["college"], font="b500", size=14, fill=MUTED))
-
-    # Spark / Learning icon
-    info_y3 = 308.0
-    card.add(
-        f'<g transform="translate({rx},{info_y3 - 12})">'
-        f'<path d="M7 1L8.5 5.2L13 6.5L8.5 7.8L7 12L5.5 7.8L1 6.5L5.5 5.2L7 1Z" fill="{BUTTER}"/>'
-        f"</g>"
-    )
-    card.add(card.text(rx + 22, info_y3, f"Learning: {PROFILE['learning']}", font="b500", size=14, fill=BLUSH))
-
-    # Bottom 4 stat pills: followers, stars, repos, yearly contributions
-    stats = [
-        ("FOLLOWERS", fmt_num(data["followers"]), TANGERINE),
-        ("STARS", fmt_num(data["stars"]), BUTTER),
-        ("REPOS", fmt_num(data["repos"]), SAGE),
-        ("YEARLY CONTR.", fmt_num(data["yearly_contributions"]), BLUSH),
-    ]
-    sx = rx
-    sy = 330.0
-    for label, val, col in stats:
-        bw = 196.0
-        card.add(
-            f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{bw:.1f}" height="46" rx="11" '
-            f'fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>'
-        )
-        card.add(f'<circle cx="{sx + 16:.1f}" cy="{sy + 23:.1f}" r="4" fill="{col}"/>')
-        card.add(card.mono(sx + 28, sy + 18, label, size=10, fill=MUTED))
-        card.add(card.text(sx + 28, sy + 37, val, font="b700", size=16, fill=TEXT))
-        sx += bw + 14.0
+    card.add(f'<rect x="{vx0 + 22}" y="{vy1 - 12}" width="{scrub_w * 0.65:.1f}" height="2.5" rx="1.25" fill="{TANGERINE}">{scrub_anim}</rect>')
 
     return card.render()
 
