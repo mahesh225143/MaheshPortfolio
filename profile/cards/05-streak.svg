@@ -36,24 +36,22 @@
 </style>
 <rect x="0.75" y="0.75" width="1278.5" height="233.5" rx="18" fill="#0F1012" stroke="#26292E" stroke-width="1.5"/>
 <g clip-path="url(#cardClip)">
-<rect x="1162.0" y="16.0" width="57.1" height="22.0" rx="11.0" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
-<text x="1172.0" y="30.5" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10" fill="#FFD45C" text-anchor="start" >SAMPLE</text>
 <line x1="426" y1="32" x2="426" y2="203" stroke="#26292E" stroke-width="1.2"/>
 <line x1="854" y1="32" x2="854" y2="203" stroke="#26292E" stroke-width="1.2"/>
 <text x="213.0" y="54.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" letter-spacing="1.2" >TOTAL CONTRIBUTIONS</text>
-<text x="213.0" y="128.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="58" fill="#F3EEE6" text-anchor="middle" >694</text>
+<text x="213.0" y="128.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="58" fill="#F3EEE6" text-anchor="middle" >95</text>
 <text x="213.0" y="166.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" >Dec 07, 2025 – Dec 06, 2026</text>
 <rect x="169.0" y="186" width="88" height="4" rx="2" fill="#8FD694"/>
 <text x="640.0" y="42.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#FF8A3D" text-anchor="middle" letter-spacing="1.2" >CURRENT STREAK</text>
 <circle cx="640.0" cy="114.0" r="50.0" stroke="#1C1E22" stroke-width="6"/>
-<circle cx="640.0" cy="114.0" r="50.0" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="134.6" transform="rotate(-90 640.0 114.0)"><animate attributeName="stroke-dashoffset" from="314.2" to="134.6" dur="1.4s" fill="freeze"/></circle>
+<circle cx="640.0" cy="114.0" r="50.0" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round" stroke-dasharray="314.2" stroke-dashoffset="289.0" transform="rotate(-90 640.0 114.0)"><animate attributeName="stroke-dashoffset" from="314.2" to="289.0" dur="1.4s" fill="freeze"/></circle>
 <g transform="translate(640.0,96.0)"><g class="flame rm-show"><path d="M0 -16 C6 -9 9 -2 7 4 C5 9 -5 9 -7 4 C-9 -2 -5 -6 -2.5 -9 C-2.5 -5 0 -4 0 -16 Z" fill="#FF8A3D"/><path d="M0 -7 C3 -3 4 1 3 4.5 C1.5 7 -1.5 7 -3 4.5 C-4 1 -1.5 -3.5 0 -7 Z" fill="#FFD45C"/></g></g>
-<text x="640.0" y="133.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="38" fill="#F3EEE6" text-anchor="middle" >8</text>
+<text x="640.0" y="133.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="38" fill="#F3EEE6" text-anchor="middle" >1</text>
 <text x="640.0" y="150.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#FFD45C" text-anchor="middle" >DAYS</text>
-<text x="640.0" y="198.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" >Nov 29, 2026 – Dec 06, 2026</text>
+<text x="640.0" y="198.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" >Dec 06, 2026 – Dec 06, 2026</text>
 <text x="1067.0" y="54.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" letter-spacing="1.2" >LONGEST STREAK</text>
-<text x="1067.0" y="128.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="58" fill="#8FD694" text-anchor="middle" >20d</text>
-<text x="1067.0" y="166.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" >Dec 29, 2025 – Jan 17, 2026</text>
+<text x="1067.0" y="128.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="58" fill="#8FD694" text-anchor="middle" >2d</text>
+<text x="1067.0" y="166.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="12" fill="#A29C94" text-anchor="middle" >Jan 04, 2026 – Jan 05, 2026</text>
 <rect x="1023.0" y="186" width="88" height="4" rx="2" fill="#FFD45C"/>
 </g>
 </svg>

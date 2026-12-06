@@ -47,17 +47,15 @@
 <g clip-path="url(#cardClip)">
 <text x="36.0" y="36.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="11.5" fill="#FFD45C" text-anchor="start" >~/trophies</text>
 <text x="36.0" y="64.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="24" fill="#F3EEE6" text-anchor="start" >Trophy Cabinet</text>
-<rect x="1134.0" y="24.0" width="88.0" height="22.0" rx="11.0" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
-<text x="1144.0" y="38.5" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10" fill="#FFD45C" text-anchor="start" >SAMPLE DATA</text>
 <rect x="30.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="88.0,86 136.0,86 170.0,230 54.0,230" fill="url(#spotBeam)"/>
 <path d="M 78.0 212.0 L 78.0 226.0 A 34 9 0 0 0 146.0 226.0 L 146.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
-<ellipse cx="112.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#F3EEE6" stroke-opacity="0.55" stroke-width="1.2"/>
-<g class="trophy-float rm-show" style="animation-delay:0.00s"><path d="M 91.0 130.0 C 77.0 130.0 78.0 152.0 95.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 133.0 130.0 C 147.0 130.0 146.0 152.0 129.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 90.0 124.0 L 134.0 124.0 C 134.0 154.0 124.0 166.0 117.0 170.0 L 117.0 182.0 L 128.0 190.0 L 96.0 190.0 L 107.0 182.0 L 107.0 170.0 C 100.0 166.0 90.0 154.0 90.0 124.0 Z" fill="url(#cylSILVER)"/><ellipse cx="112.0" cy="124.0" rx="22" ry="5" fill="#FFFFFF" stroke="#5E646E" stroke-width="1"/><text x="112.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#1F2227" text-anchor="middle" >S</text></g>
+<ellipse cx="112.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#FF8A3D" stroke-opacity="0.55" stroke-width="1.2"/>
+<g class="trophy-float rm-show" style="animation-delay:0.00s"><path d="M 91.0 130.0 C 77.0 130.0 78.0 152.0 95.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 133.0 130.0 C 147.0 130.0 146.0 152.0 129.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 90.0 124.0 L 134.0 124.0 C 134.0 154.0 124.0 166.0 117.0 170.0 L 117.0 182.0 L 128.0 190.0 L 96.0 190.0 L 107.0 182.0 L 107.0 170.0 C 100.0 166.0 90.0 154.0 90.0 124.0 Z" fill="url(#cylBRONZE)"/><ellipse cx="112.0" cy="124.0" rx="22" ry="5" fill="#FFD5BA" stroke="#6D3D22" stroke-width="1"/><text x="112.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#311608" text-anchor="middle" >B</text></g>
 <text x="112.0" y="248.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="700" font-size="13" fill="#F3EEE6" text-anchor="middle" >Commits</text>
-<text x="112.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#F3EEE6" text-anchor="middle" >412 · SILVER</text>
+<text x="112.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#FF8A3D" text-anchor="middle" >83 · BRONZE</text>
 <rect x="52.0" y="276" width="120.0" height="6" rx="3" fill="#1C1E22"/>
-<rect x="52.0" y="276" width="49.4" height="6" rx="3" fill="#F3EEE6"/>
+<rect x="52.0" y="276" width="10.0" height="6" rx="3" fill="#FF8A3D"/>
 <rect x="206.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="264.0,86 312.0,86 346.0,230 230.0,230" fill="url(#spotBeam)"/>
 <path d="M 254.0 212.0 L 254.0 226.0 A 34 9 0 0 0 322.0 226.0 L 322.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
@@ -70,12 +68,12 @@
 <rect x="382.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="440.0,86 488.0,86 522.0,230 406.0,230" fill="url(#spotBeam)"/>
 <path d="M 430.0 212.0 L 430.0 226.0 A 34 9 0 0 0 498.0 226.0 L 498.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
-<ellipse cx="464.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#F3EEE6" stroke-opacity="0.55" stroke-width="1.2"/>
-<g class="trophy-float rm-show" style="animation-delay:0.50s"><path d="M 443.0 130.0 C 429.0 130.0 430.0 152.0 447.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 485.0 130.0 C 499.0 130.0 498.0 152.0 481.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 442.0 124.0 L 486.0 124.0 C 486.0 154.0 476.0 166.0 469.0 170.0 L 469.0 182.0 L 480.0 190.0 L 448.0 190.0 L 459.0 182.0 L 459.0 170.0 C 452.0 166.0 442.0 154.0 442.0 124.0 Z" fill="url(#cylSILVER)"/><ellipse cx="464.0" cy="124.0" rx="22" ry="5" fill="#FFFFFF" stroke="#5E646E" stroke-width="1"/><text x="464.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#1F2227" text-anchor="middle" >S</text></g>
+<ellipse cx="464.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#FF8A3D" stroke-opacity="0.55" stroke-width="1.2"/>
+<g class="trophy-float rm-show" style="animation-delay:0.50s"><path d="M 443.0 130.0 C 429.0 130.0 430.0 152.0 447.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 485.0 130.0 C 499.0 130.0 498.0 152.0 481.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 442.0 124.0 L 486.0 124.0 C 486.0 154.0 476.0 166.0 469.0 170.0 L 469.0 182.0 L 480.0 190.0 L 448.0 190.0 L 459.0 182.0 L 459.0 170.0 C 452.0 166.0 442.0 154.0 442.0 124.0 Z" fill="url(#cylBRONZE)"/><ellipse cx="464.0" cy="124.0" rx="22" ry="5" fill="#FFD5BA" stroke="#6D3D22" stroke-width="1"/><text x="464.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#311608" text-anchor="middle" >B</text></g>
 <text x="464.0" y="248.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="700" font-size="13" fill="#F3EEE6" text-anchor="middle" >PRs</text>
-<text x="464.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#F3EEE6" text-anchor="middle" >38 · SILVER</text>
+<text x="464.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#FF8A3D" text-anchor="middle" >0 · BRONZE</text>
 <rect x="404.0" y="276" width="120.0" height="6" rx="3" fill="#1C1E22"/>
-<rect x="404.0" y="276" width="45.6" height="6" rx="3" fill="#F3EEE6"/>
+<rect x="404.0" y="276" width="9.6" height="6" rx="3" fill="#FF8A3D"/>
 <rect x="558.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="616.0,86 664.0,86 698.0,230 582.0,230" fill="url(#spotBeam)"/>
 <path d="M 606.0 212.0 L 606.0 226.0 A 34 9 0 0 0 674.0 226.0 L 674.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
@@ -97,12 +95,12 @@
 <rect x="910.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="968.0,86 1016.0,86 1050.0,230 934.0,230" fill="url(#spotBeam)"/>
 <path d="M 958.0 212.0 L 958.0 226.0 A 34 9 0 0 0 1026.0 226.0 L 1026.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
-<ellipse cx="992.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#F3EEE6" stroke-opacity="0.55" stroke-width="1.2"/>
-<g class="trophy-float rm-show" style="animation-delay:1.25s"><path d="M 971.0 130.0 C 957.0 130.0 958.0 152.0 975.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 1013.0 130.0 C 1027.0 130.0 1026.0 152.0 1009.0 152.0" stroke="url(#cylSILVER)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 970.0 124.0 L 1014.0 124.0 C 1014.0 154.0 1004.0 166.0 997.0 170.0 L 997.0 182.0 L 1008.0 190.0 L 976.0 190.0 L 987.0 182.0 L 987.0 170.0 C 980.0 166.0 970.0 154.0 970.0 124.0 Z" fill="url(#cylSILVER)"/><ellipse cx="992.0" cy="124.0" rx="22" ry="5" fill="#FFFFFF" stroke="#5E646E" stroke-width="1"/><text x="992.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#1F2227" text-anchor="middle" >S</text></g>
+<ellipse cx="992.0" cy="212.0" rx="34" ry="9" fill="#252830" stroke="#FF8A3D" stroke-opacity="0.55" stroke-width="1.2"/>
+<g class="trophy-float rm-show" style="animation-delay:1.25s"><path d="M 971.0 130.0 C 957.0 130.0 958.0 152.0 975.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 1013.0 130.0 C 1027.0 130.0 1026.0 152.0 1009.0 152.0" stroke="url(#cylBRONZE)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M 970.0 124.0 L 1014.0 124.0 C 1014.0 154.0 1004.0 166.0 997.0 170.0 L 997.0 182.0 L 1008.0 190.0 L 976.0 190.0 L 987.0 182.0 L 987.0 170.0 C 980.0 166.0 970.0 154.0 970.0 124.0 Z" fill="url(#cylBRONZE)"/><ellipse cx="992.0" cy="124.0" rx="22" ry="5" fill="#FFD5BA" stroke="#6D3D22" stroke-width="1"/><text x="992.0" y="151.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="800" font-size="18" fill="#311608" text-anchor="middle" >B</text></g>
 <text x="992.0" y="248.0" font-family="'Bricolage Grotesque', sans-serif" font-weight="700" font-size="13" fill="#F3EEE6" text-anchor="middle" >Issues</text>
-<text x="992.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#F3EEE6" text-anchor="middle" >19 · SILVER</text>
+<text x="992.0" y="265.0" font-family="'Fragment Mono', monospace" font-weight="400" font-size="10.5" fill="#FF8A3D" text-anchor="middle" >0 · BRONZE</text>
 <rect x="932.0" y="276" width="120.0" height="6" rx="3" fill="#1C1E22"/>
-<rect x="932.0" y="276" width="45.6" height="6" rx="3" fill="#F3EEE6"/>
+<rect x="932.0" y="276" width="9.6" height="6" rx="3" fill="#FF8A3D"/>
 <rect x="1086.0" y="86" width="164.0" height="210" rx="14" fill="#16181C" stroke="#26292E" stroke-width="1"/>
 <polygon points="1144.0,86 1192.0,86 1226.0,230 1110.0,230" fill="url(#spotBeam)"/>
 <path d="M 1134.0 212.0 L 1134.0 226.0 A 34 9 0 0 0 1202.0 226.0 L 1202.0 212.0 Z" fill="#1C1E22" stroke="#26292E" stroke-width="1"/>
