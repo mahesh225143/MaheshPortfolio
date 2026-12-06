@@ -1128,6 +1128,20 @@ def build_header(data: dict[str, Any]) -> str:
 
     card.add(f'<circle cx="{cx}" cy="{cy}" r="185" fill="url(#hdrGlow)"/>')
 
+    # HUD Viewfinder corner brackets around avatar zone (Meghamittal0920 hero style)
+    vx0, vy0, vx1, vy1 = 22.0, 22.0, 368.0, 344.0
+    bk = 18.0
+    card.add(
+        f'<path d="M{vx0} {vy0+bk} V{vy0} H{vx0+bk} '
+        f'M{vx1-bk} {vy0} H{vx1} V{vy0+bk} '
+        f'M{vx0} {vy1-bk} V{vy1} H{vx0+bk} '
+        f'M{vx1-bk} {vy1} H{vx1} V{vy1-bk}" '
+        f'stroke="{TANGERINE}" stroke-opacity="0.55" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+    )
+    rec_anim = "" if STATIC else '<animate attributeName="opacity" values="1;0.2;1" dur="1.2s" repeatCount="indefinite"/>'
+    card.add(f'<circle cx="{vx0 + 14}" cy="{vy0 + 14}" r="3.5" fill="#E2383F">{rec_anim}</circle>')
+    card.add(card.mono(vx0 + 24, vy0 + 17.5, "SHINOBI.SVG · LOOP", size=9.5, fill=MUTED))
+
     # 52 radial bars showing weekly contributions in heat colors
     weeks = data["weekly_totals"]
     max_w = max(1, max(weeks))
@@ -1383,13 +1397,12 @@ def build_header(data: dict[str, Any]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Card 1b: Swinging Holographic Lanyard ID Badge + Build Focus (1280 x 430)
+# Card 1b: Ninja Registration ID Card + Mission Dashboard (1280 x 460)
 # ---------------------------------------------------------------------------
 
 def build_id_badge(data: dict[str, Any]) -> str:
-    card = Card(1280, 430)
+    card = Card(1280, 460)
 
-    # Gradients & clips for metallic clasp, gold chip, portrait, and warm holographic foil
     card.add_def(
         '<linearGradient id="metalClasp" x1="0%" y1="0%" x2="100%" y2="0%">'
         '<stop offset="0%" stop-color="#525866"/>'
@@ -1421,148 +1434,340 @@ def build_id_badge(data: dict[str, Any]) -> str:
         f'<stop offset="100%" stop-color="{SAGE}"/>'
         "</linearGradient>"
     )
-    card.add_def('<clipPath id="idCardClip"><rect x="-116" y="100" width="232" height="288" rx="16"/></clipPath>')
-    card.add_def('<clipPath id="idPhotoClip"><rect x="-48" y="136" width="96" height="96" rx="14"/></clipPath>')
-
-    # Subtle dot grid background inside card
+    card.add_def('<clipPath id="idCardClip"><rect x="-126" y="88" width="252" height="334" rx="16"/></clipPath>')
+    card.add_def('<clipPath id="idPhotoClip"><rect x="-98" y="132" width="92" height="92" rx="13"/></clipPath>')
     card.add_def(
         '<pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">'
         f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
         "</pattern>"
     )
-    card.add('<rect x="1" y="1" width="1278" height="428" fill="url(#dotGrid)" opacity="0.45"/>')
+    card.add('<rect x="1" y="1" width="1278" height="458" fill="url(#dotGrid)" opacity="0.45"/>')
 
     # Left panel container behind lanyard
-    card.add(f'<rect x="28" y="24" width="408" height="382" rx="16" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-    card.add(f'<circle cx="232" cy="18" r="7" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="2"/>')
+    card.add(f'<rect x="26" y="22" width="332" height="416" rx="16" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    card.add(f'<circle cx="192" cy="18" r="7" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="2"/>')
 
-    # Damped pendulum swing + drop-in entrance via SMIL (explicit 0,0 pivot)
     swing_anim = "" if STATIC else (
         '<animateTransform attributeName="transform" type="rotate" '
-        'values="-6 0 0;4.5 0 0;-3 0 0;1.8 0 0;-0.8 0 0;0 0;0 0;-3.5 0 0;2.4 0 0;-1.2 0 0;0 0" '
+        'values="-5.5 0 0;4.2 0 0;-2.8 0 0;1.6 0 0;-0.6 0 0;0 0;0 0;-3 0 0;2 0 0;-1 0 0;0 0" '
         'keyTimes="0;0.10;0.20;0.30;0.40;0.50;0.66;0.74;0.82;0.91;1" '
         'dur="10s" repeatCount="indefinite"/>'
     )
     drop_anim = "" if STATIC else (
         '<animateTransform attributeName="transform" type="translate" additive="sum" '
-        'values="0 -48;0 0;0 0" keyTimes="0;0.09;1" dur="10s" repeatCount="indefinite"/>'
+        'values="0 -40;0 0;0 0" keyTimes="0;0.09;1" dur="10s" repeatCount="indefinite"/>'
     )
 
-    # Barcode deterministic bars
+    # Barcode bars
     bars_xml: list[str] = []
-    bx = -86.0
-    widths = [2, 4, 1.5, 3, 2, 5, 1.5, 2.5, 4, 2, 1.5, 3.5, 2, 4.5, 1.5, 3, 2, 2.5, 4, 1.5, 3, 2, 4, 2, 1.5, 3, 2.5, 4, 2, 3, 1.5, 2]
+    bx = -96.0
+    widths = [2, 4, 1.5, 3, 2, 5, 1.5, 2.5, 4, 2, 1.5, 3.5, 2, 4.5, 1.5, 3, 2, 2.5, 4, 1.5, 3, 2, 4, 2, 1.5, 3, 2.5, 4, 2, 3, 1.5, 2, 3, 2]
     for i, bw in enumerate(widths):
-        if bx + bw > 86.0:
+        if bx + bw > 96.0:
             break
         if i % 2 == 0 or bw >= 3:
-            bars_xml.append(f'<rect x="{bx:.1f}" y="324" width="{bw:.1f}" height="24" fill="{TEXT}" opacity="0.88"/>')
+            bars_xml.append(f'<rect x="{bx:.1f}" y="352" width="{bw:.1f}" height="22" fill="{TEXT}" opacity="0.88"/>')
         bx += bw + 2.1
 
-    # Traveling light around portrait frame (perimeter ~ 360)
-    perim_anim = "" if STATIC else (
-        '<animate attributeName="stroke-dashoffset" from="0" to="-360" dur="3.6s" repeatCount="indefinite"/>'
-    )
-    foil_anim = "" if STATIC else (
-        '<animateTransform attributeName="transform" type="translate" '
-        'values="-260 -80;280 80;-260 -80" dur="6.5s" repeatCount="indefinite"/>'
-    )
+    perim_anim = "" if STATIC else '<animate attributeName="stroke-dashoffset" from="0" to="-360" dur="3.6s" repeatCount="indefinite"/>'
+    foil_anim = "" if STATIC else '<animateTransform attributeName="transform" type="translate" values="-280 -80;280 80;-280 -80" dur="6.5s" repeatCount="indefinite"/>'
+
+    score = data["commits"] * 0.45 + data["prs"] * 4.5 + data["issues"] * 2.0 + data["stars"] * 5.0 + data["repos"] * 4.0
+    ninja_rank = "S" if score >= 900 else ("A+" if score >= 620 else "A")
 
     card.add(
-        f'<g transform="translate(232, 18)">'
+        f'<g transform="translate(192, 18)">'
         f"<g>"
         f"{swing_anim}{drop_anim}"
-        # Lanyard strap with printed text
-        f'<rect x="-17" y="0" width="34" height="82" rx="5" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1.2"/>'
-        f'<line x1="-11" y1="4" x2="-11" y2="78" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.75"/>'
-        f'<line x1="11" y1="4" x2="11" y2="78" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.75"/>'
-        + card.mono(0, 44, "MAHESH", size=8.5, fill=TEXT, anchor="middle", extra='transform="rotate(-90 0 44)"')
-        # Metal clasp
-        + f'<rect x="-12" y="76" width="24" height="16" rx="4" fill="url(#metalClasp)"/>'
-        f'<rect x="-6" y="88" width="12" height="18" rx="4" fill="none" stroke="url(#metalClasp)" stroke-width="3.2"/>'
+        # Red/orange SHINOBI lanyard strap
+        f'<rect x="-17" y="0" width="34" height="72" rx="5" fill="#2A1612" stroke="{TANGERINE}" stroke-width="1.2"/>'
+        f'<line x1="-11" y1="4" x2="-11" y2="68" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.8"/>'
+        f'<line x1="11" y1="4" x2="11" y2="68" stroke="{TANGERINE}" stroke-width="2" stroke-opacity="0.8"/>'
+        + card.mono(0, 39, "SHINOBI", size=7.5, fill=TEXT, anchor="middle", extra='transform="rotate(-90 0 39)"')
+        # Clasp
+        + f'<rect x="-12" y="66" width="24" height="14" rx="4" fill="url(#metalClasp)"/>'
+        f'<rect x="-6" y="76" width="12" height="16" rx="4" fill="none" stroke="url(#metalClasp)" stroke-width="3"/>'
         # ID Card body
         f'<g clip-path="url(#idCardClip)">'
-        f'<rect x="-116" y="100" width="232" height="288" rx="16" fill="#14161A"/>'
-        f'<rect x="-116" y="100" width="232" height="5" fill="{TANGERINE}"/>'
-        # Slot punch
-        f'<rect x="-22" y="109" width="44" height="6" rx="3" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>'
-        # Top badge header
-        + card.mono(-98, 127, "ID #MP-225143", size=9.5, fill=MUTED)
-        + f'<circle cx="72" cy="123.5" r="3.5" fill="{SAGE}"/>'
-        + card.mono(80, 127, "LIVE", size=9.5, fill=SAGE)
-        # Portrait + traveling perimeter light
-        + f'<image href="{data.get("id_portrait_uri", data["avatar_uri"])}" x="-48" y="136" width="96" height="96" '
+        f'<rect x="-126" y="88" width="252" height="334" rx="16" fill="#13151A"/>'
+        f'<rect x="-126" y="88" width="252" height="5" fill="{TANGERINE}"/>'
+        f'<rect x="-22" y="97" width="44" height="5.5" rx="2.75" fill="{BG}" stroke="{BORDER}" stroke-width="1"/>'
+        + card.mono(-106, 117, "NINJA REG · No. 225143", size=9, fill=MUTED)
+        # Portrait + traveling light
+        + f'<image href="{data.get("id_portrait_uri", data["avatar_uri"])}" x="-98" y="132" width="92" height="92" '
         f'clip-path="url(#idPhotoClip)" preserveAspectRatio="xMidYMid slice"/>'
-        f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="{BORDER}" stroke-width="1.5"/>'
-        f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="url(#travelGlow)" stroke-width="2.5" '
+        f'<rect x="-98" y="132" width="92" height="92" rx="13" stroke="{BORDER}" stroke-width="1.5"/>'
+        f'<rect x="-98" y="132" width="92" height="92" rx="13" stroke="url(#travelGlow)" stroke-width="2.4" '
         f'stroke-dasharray="72 288" stroke-linecap="round">{perim_anim}</rect>'
-        # Gold EMV chip
-        + f'<rect x="-94" y="246" width="32" height="22" rx="4.5" fill="url(#goldChip)" stroke="#8A5A08" stroke-width="0.8"/>'
-        f'<line x1="-94" y1="257" x2="-62" y2="257" stroke="#7A4F06" stroke-width="0.8"/>'
-        f'<line x1="-83" y1="246" x2="-83" y2="268" stroke="#7A4F06" stroke-width="0.8"/>'
-        f'<line x1="-73" y1="246" x2="-73" y2="268" stroke="#7A4F06" stroke-width="0.8"/>'
-        # Name & role
-        + card.text(-52, 258, "Mahesh Kumar P.", font="b700", size=16.5, fill=TEXT)
-        + card.mono(-52, 274, "MERN & Workfront", size=10.5, fill=TANGERINE)
-        + card.mono(0, 304, "HYDERABAD · INDIA", size=10, fill=MUTED, anchor="middle", letter_spacing=1.0)
-        # Barcode
+        # Red circular RANK seal beside portrait
+        + f'<circle cx="54" cy="176" r="34" fill="#291214" stroke="#E2383F" stroke-width="2" stroke-dasharray="5 3"/>'
+        + card.mono(54, 165, "RANK", size=9, fill="#FF9EB1", anchor="middle", letter_spacing=1.2)
+        + card.text(54, 192, ninja_rank, font="b800", size=24, fill=TEXT, anchor="middle")
+        # Gold EMV chip + Name/Role
+        + f'<rect x="-102" y="238" width="30" height="20" rx="4" fill="url(#goldChip)" stroke="#8A5A08" stroke-width="0.8"/>'
+        f'<line x1="-102" y1="248" x2="-72" y2="248" stroke="#7A4F06" stroke-width="0.8"/>'
+        f'<line x1="-87" y1="238" x2="-87" y2="258" stroke="#7A4F06" stroke-width="0.8"/>'
+        + card.text(-62, 249, "Mahesh Kumar P.", font="b700", size=16.5, fill=TEXT)
+        + card.mono(-62, 265, "MERN & FUSION SHINOBI", size=9.5, fill=TANGERINE)
+        # 2x2 Ninja metadata grid
+        + card.mono(-102, 290, "VILLAGE", size=8.5, fill=MUTED)
+        + card.mono(-102, 303, "Konoha.dev", size=10.5, fill=TEXT)
+        + card.mono(10, 290, "BASE", size=8.5, fill=MUTED)
+        + card.mono(10, 303, "Hyderabad, IN", size=10.5, fill=TEXT)
+        + card.mono(-102, 324, "SQUAD", size=8.5, fill=MUTED)
+        + card.mono(-102, 337, "Deloitte", size=10.5, fill=BUTTER)
+        + card.mono(10, 324, "SINCE", size=8.5, fill=MUTED)
+        + card.mono(10, 337, "2020", size=10.5, fill=SAGE)
+        # Barcode + footer line
         + "".join(bars_xml)
-        + card.mono(0, 366, "MAHESH-225143-DEV", size=9.5, fill=MUTED, anchor="middle", letter_spacing=1.2)
-        # Warm holographic foil sweep
-        + f'<rect x="-140" y="70" width="160" height="350" transform="rotate(22)" fill="url(#holoFoil)">{foil_anim}</rect>'
+        + f'<circle cx="-94" cy="396" r="3.5" fill="{SAGE}"/>'
+        + card.mono(-84, 399.5, "ACTIVE DUTY", size=9, fill=SAGE)
+        + card.mono(102, 399.5, f"@{USERNAME}", size=9, fill=MUTED, anchor="end")
+        + f'<rect x="-150" y="60" width="160" height="390" transform="rotate(22)" fill="url(#holoFoil)">{foil_anim}</rect>'
         + "</g>"
-        f'<rect x="-116" y="100" width="232" height="288" rx="16" stroke="{BORDER}" stroke-width="1.5"/>'
+        f'<rect x="-126" y="88" width="252" height="334" rx="16" stroke="{BORDER}" stroke-width="1.5"/>'
         f"</g></g>"
     )
 
-    # Right column: What I Build + Daily Focus Rings
-    rx = 466.0
-    card.add(card.mono(rx, 46, "~/now", size=12, fill=TANGERINE))
-    card.add(card.text(rx, 76, "What I Build & Daily Focus", font="b800", size=24, fill=TEXT))
+    # Right column: // MISSION DASHBOARD — Stats from the field
+    rx = 382.0
+    card.add(card.mono(rx, 42, "// MISSION DASHBOARD", size=11.5, fill=TANGERINE, letter_spacing=1.1))
+    card.add(card.text(rx, 72, "Stats from the field", font="b800", size=26, fill=TEXT))
+    live_lbl = "LIVE · DEC 2026"
+    lw = FONTS.measure(live_lbl, "mono", 10.5) + 28
+    live_xml, _ = card.pill(1248 - lw, 30, live_lbl, size=10.5, fg=SAGE, bg=SURFACE, stroke=SAGE, height=24, dot=SAGE)
+    card.add(live_xml)
 
-    capabilities = [
-        ("react", "Full Stack MERN Engineering", "React.js, Redux, Node.js, Express & optimized MongoDB apps", TANGERINE),
-        ("adobe", "Adobe Workfront & Fusion", "Enterprise workflows, Salesforce sync, WBS & CRM/DAM automation", BUTTER),
-        ("docker", "Secure APIs & Cloud CI/CD", "RESTful APIs, JWT RBAC, Razorpay, Docker & GitHub Actions", SAGE),
+    # 4 KPI Tiles across top
+    kpis = [
+        ("PUBLIC REPOS", str(data["repos"]), TANGERINE),
+        ("COMMITS", fmt_num(data["commits"]), BUTTER),
+        ("PRs & ISSUES", fmt_num(data["prs"] + data["issues"]), SAGE),
+        ("LEETCODE SOLVED", COMPETITIVE_PLATFORMS[0]["metric"].split()[0], BLUSH),
     ]
-    cy = 98.0
-    for slug, title, sub, col in capabilities:
-        card.add(f'<rect x="{rx}" y="{cy}" width="780" height="64" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-        card.add(f'<rect x="{rx + 14}" y="{cy + 12}" width="40" height="40" rx="10" fill="{SURFACE_ALT}" stroke="{col}" stroke-opacity="0.55" stroke-width="1.2"/>')
-        card.add(card.icon(slug, rx + 23, cy + 21, 22, color=col))
-        card.add(card.text(rx + 68, cy + 28, title, font="b700", size=15.5, fill=TEXT))
-        card.add(card.mono(rx + 68, cy + 48, sub, size=11.5, fill=MUTED))
-        cy += 76.0
+    kw = 205.0
+    kgap = 15.0
+    ky = 92.0
+    for idx, (klbl, kval, kcol) in enumerate(kpis):
+        kx = rx + idx * (kw + kgap)
+        card.add(f'<rect x="{kx}" y="{ky}" width="{kw}" height="74" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{kx + 14}" y="{ky + 14}" width="26" height="3.5" rx="1.75" fill="{kcol}"/>')
+        card.add(card.text(kx + 14, ky + 44, kval, font="b800", size=26, fill=TEXT))
+        card.add(card.mono(kx + 14, ky + 62, klbl, size=9.5, fill=MUTED))
 
-    # 3 Daily Rings at bottom right
-    rings = [
-        ("CODE", "MERN & APIs", 0.88, TANGERINE),
-        ("AUTOMATE", "Fusion Flows", 0.92, BUTTER),
-        ("SHIP", "CI/CD & Scale", 0.84, SAGE),
+    # Bottom-left panel: Horizontal Bar Chart (TOP MISSIONS · CODE KB)
+    bx0, by0, bw0, bh0 = rx, 184.0, 514.0, 254.0
+    card.add(f'<rect x="{bx0}" y="{by0}" width="{bw0}" height="{bh0}" rx="14" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    card.add(card.mono(bx0 + 18, by0 + 26, "TOP MISSIONS · CODE VOLUME (KB)", size=10.5, fill=MUTED))
+
+    missions = [
+        ("studentTracker", 203, TANGERINE),
+        ("MangoBarProject", 112, "#FF9D4D"),
+        ("Ecommerce", 106, BUTTER),
+        ("RESUME-BUILDER", 64, "#F5B841"),
+        ("VoiceAuth-CCP", 33, SAGE),
     ]
-    ry = 330.0
-    ring_w = 248.0
-    ring_r = 21.0
-    circ = 2 * math.pi * ring_r
-    for i, (r_lbl, r_sub, pct, col) in enumerate(rings):
-        bx = rx + i * (ring_w + 18.0)
-        rcx = bx + 36.0
-        rcy = ry + 38.0
-        target_off = circ * (1.0 - pct)
-        card.add(f'<rect x="{bx}" y="{ry}" width="{ring_w}" height="76" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-        card.add(f'<circle cx="{rcx}" cy="{rcy}" r="{ring_r}" stroke="{SURFACE_ALT}" stroke-width="5"/>')
-        ring_anim = "" if STATIC else (
-            f'<animate attributeName="stroke-dashoffset" values="{circ:.1f};{target_off:.1f};{target_off:.1f}" '
-            f'keyTimes="0;0.35;1" dur="6s" begin="{i * 0.2:.1f}s" repeatCount="indefinite"/>'
+    max_kb = 203.0
+    bar_max_w = 240.0
+    my = by0 + 50.0
+    for idx, (mname, mkb, mcol) in enumerate(missions):
+        card.add(card.mono(bx0 + 18, my + 14, mname, size=11.5, fill=TEXT))
+        track_x = bx0 + 178.0
+        fill_w = max(24.0, (mkb / max_kb) * bar_max_w)
+        card.add(f'<rect x="{track_x}" y="{my + 2}" width="{bar_max_w}" height="16" rx="8" fill="{SURFACE_ALT}"/>')
+        bar_anim = "" if STATIC else (
+            f'<animate attributeName="width" values="12;{fill_w:.1f};{fill_w:.1f}" '
+            f'keyTimes="0;0.35;1" dur="7s" begin="{idx * 0.14:.2f}s" repeatCount="indefinite"/>'
         )
+        card.add(f'<rect x="{track_x}" y="{my + 2}" width="{fill_w:.1f}" height="16" rx="8" fill="{mcol}">{bar_anim}</rect>')
+        card.add(card.mono(track_x + bar_max_w + 12, my + 14, f"{mkb} KB", size=10.5, fill=mcol))
+        my += 38.0
+
+    # Bottom-right panel: CHAKRA NATURES
+    cx0, cy0, cw0, ch0 = rx + 532.0, 184.0, 334.0, 254.0
+    card.add(f'<rect x="{cx0}" y="{cy0}" width="{cw0}" height="{ch0}" rx="14" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    card.add(card.mono(cx0 + 18, cy0 + 26, "CHAKRA NATURES", size=10.5, fill=MUTED))
+
+    natures = [
+        ("TAIJUTSU", "React · TypeScript · Redux · Vite", TANGERINE),
+        ("GENJUTSU", "Workfront Fusion · Salesforce · WBS", SAGE),
+        ("NINJUTSU", "Node.js · MongoDB · JWT · Docker", BUTTER),
+    ]
+    ny = cy0 + 46.0
+    for ntitle, ndesc, ncol in natures:
+        card.add(f'<rect x="{cx0 + 16}" y="{ny}" width="{cw0 - 32}" height="56" rx="11" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{cx0 + 16}" y="{ny + 12}" width="3.5" height="32" rx="1.75" fill="{ncol}"/>')
+        card.add(card.mono(cx0 + 30, ny + 22, ntitle, size=11, fill=ncol, letter_spacing=1.0))
+        card.add(card.text(cx0 + 30, ny + 42, ndesc, font="b500", size=12.5, fill=TEXT))
+        ny += 66.0
+
+    return card.render()
+
+
+# ---------------------------------------------------------------------------
+# Card 1c: My Ninja Way — Naruto Arms-Crossed + Capabilities (1280 x 390)
+# ---------------------------------------------------------------------------
+
+def build_ninja_way() -> str:
+    card = Card(1280, 390)
+    card.add_def(
+        '<radialGradient id="nwGlow" cx="50%" cy="50%" r="50%">'
+        f'<stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.28"/>'
+        f'<stop offset="65%" stop-color="{BUTTER}" stop-opacity="0.06"/>'
+        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
+        "</radialGradient>"
+    )
+    card.add_def(
+        '<pattern id="nwDots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="388" fill="url(#nwDots)" opacity="0.45"/>')
+
+    # Left: Confident arms-crossed Naruto anime boy panel
+    card.add(f'<rect x="28" y="24" width="320" height="342" rx="16" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+    card.add(f'<circle cx="188" cy="195" r="145" fill="url(#nwGlow)"/>')
+    conf_path = ASSETS_DIR / "naruto-confident.png"
+    if conf_path.exists():
+        c_b64 = base64.b64encode(conf_path.read_bytes()).decode("ascii")
+        c_uri = f"data:image/png;base64,{c_b64}"
+        card.add(f'<image href="{c_uri}" x="98" y="28" width="180" height="334" preserveAspectRatio="xMidYMid meet"/>')
+
+    # Konoha-inspired swirl accent badge in top-left of art box
+    card.add(f'<circle cx="58" cy="54" r="16" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="1.3"/>')
+    card.add(
+        '<path d="M58 54 c2 -3 6 -3 7 0 c1 4 -3 8 -8 8 c-6 0 -10 -5 -9 -11 c1 -7 8 -11 15 -9" '
+        f'stroke="{TANGERINE}" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
+    )
+
+    # Right column
+    rx = 378.0
+    card.add(card.mono(rx, 46, "// MY NINJA WAY", size=12, fill=TANGERINE, letter_spacing=1.2))
+    card.add(card.text(rx, 82, "Believe it — then ship it", font="b800", size=32, fill=TEXT))
+    card.add(
+        card.text(
+            rx,
+            110,
+            "Adobe Workfront & Fusion Developer at Deloitte · Full Stack MERN Engineer",
+            font="b500",
+            size=14.5,
+            fill=MUTED,
+        )
+    )
+
+    rows = [
+        ("react", "Interfaces that feel alive", "React.js, Redux, TypeScript, Tailwind CSS & Framer Motion", TANGERINE),
+        ("adobe", "Enterprise-grade automation", "Adobe Workfront, Fusion scenarios, Salesforce sync & WBS pipelines", BUTTER),
+        ("nodedotjs", "Scalable backend plumbing", "Node.js, Express, MongoDB, JWT RBAC, REST APIs & Razorpay", SAGE),
+    ]
+    ry = 132.0
+    for slug, title, desc, col in rows:
+        card.add(f'<rect x="{rx}" y="{ry}" width="866" height="58" rx="12" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{rx + 12}" y="{ry + 11}" width="36" height="36" rx="9" fill="{SURFACE_ALT}" stroke="{col}" stroke-opacity="0.55" stroke-width="1.1"/>')
+        card.add(card.icon(slug, rx + 20, ry + 19, 20, color=col))
+        card.add(card.text(rx + 62, ry + 26, title, font="b700", size=15, fill=TEXT))
+        card.add(card.mono(rx + 62, ry + 45, desc, size=11.5, fill=MUTED))
+        ry += 68.0
+
+    # Bottom bordered quote strip
+    card.add(f'<rect x="{rx}" y="338" width="866" height="30" rx="15" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-opacity="0.45" stroke-width="1"/>')
+    card.add(card.mono(rx + 18, 357, '"Write clean code and automate every repeatable workflow."', size=11.5, fill=TEXT))
+    card.add(card.mono(rx + 848, 357, "NINDO · B.TECH CSE 8.85", size=10.5, fill=BUTTER, anchor="end"))
+
+    return card.render()
+
+
+# ---------------------------------------------------------------------------
+# Card 2b: Jutsu Arsenal — Naruto Chakra Orb + 20 Skill Tiles (1280 x 405)
+# ---------------------------------------------------------------------------
+
+def build_jutsu_stack() -> str:
+    card = Card(1280, 405)
+    card.add_def(
+        '<radialGradient id="chakraOrb" cx="50%" cy="50%" r="50%">'
+        '<stop offset="0%" stop-color="#FFFFFF"/>'
+        f'<stop offset="30%" stop-color="{BUTTER}"/>'
+        f'<stop offset="65%" stop-color="{TANGERINE}" stop-opacity="0.75"/>'
+        f'<stop offset="100%" stop-color="{TANGERINE}" stop-opacity="0"/>'
+        "</radialGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="chakraBeam" x1="0%" y1="50%" x2="100%" y2="50%">'
+        f'<stop offset="0%" stop-color="{BUTTER}" stop-opacity="0.34"/>'
+        f'<stop offset="55%" stop-color="{TANGERINE}" stop-opacity="0.09"/>'
+        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<pattern id="jtDots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="403" fill="url(#jtDots)" opacity="0.45"/>')
+
+    # Light beam from chakra orb illuminating the skill grid
+    card.add('<polygon points="278,136 1246,74 1246,374 278,154" fill="url(#chakraBeam)"/>')
+
+    # Left: Naruto pointing / channeling chakra orb
+    pointing_path = ASSETS_DIR / "naruto-pointing.png"
+    if pointing_path.exists():
+        p_b64 = base64.b64encode(pointing_path.read_bytes()).decode("ascii")
+        p_uri = f"data:image/png;base64,{p_b64}"
+        card.add(f'<image href="{p_uri}" x="36" y="42" width="249" height="330" preserveAspectRatio="xMidYMid meet"/>')
+
+    orb_pulse = "" if STATIC else '<animate attributeName="r" values="28;38;28" dur="2.2s" repeatCount="indefinite"/>'
+    card.add(f'<circle cx="268" cy="144" r="32" fill="url(#chakraOrb)">{orb_pulse}</circle>')
+    card.add(f'<circle cx="268" cy="144" r="10" fill="#FFFFFF" opacity="0.9"/>')
+
+    # Right: // JUTSU ARSENAL + 4x5 grid of 20 glassmorphic skill tiles
+    rx = 344.0
+    card.add(card.mono(rx, 42, "// JUTSU ARSENAL", size=12, fill=TANGERINE, letter_spacing=1.2))
+    card.add(card.text(rx, 72, "Techniques Mastered", font="b800", size=24, fill=TEXT))
+    cnt_xml, _ = card.pill(1042, 32, "20 TECHNIQUES MASTERED", size=10.5, fg=BUTTER, bg=SURFACE, stroke=BORDER, height=24, dot=TANGERINE)
+    card.add(cnt_xml)
+
+    skills = [
+        ("html5", "HTML5"), ("css", "CSS3"), ("javascript", "JavaScript"), ("typescript", "TypeScript"), ("react", "React.js"),
+        ("redux", "Redux"), ("tailwindcss", "Tailwind"), ("vite", "Vite"), ("nodedotjs", "Node.js"), ("express", "Express.js"),
+        ("mongodb", "MongoDB"), ("mysql", "MySQL"), ("python", "Python"), ("openjdk", "Java"), ("graphql", "GraphQL"),
+        ("adobe", "Workfront"), ("salesforce", "Salesforce"), ("mulesoft", "MuleSoft"), ("docker", "Docker"), ("git", "Git"),
+    ]
+
+    if not STATIC:
+        card.add_style(
+            """
+@keyframes tileGlow {
+  0%, 75%, 100% { stroke-opacity: 0.35; }
+  88%           { stroke-opacity: 1; }
+}
+.jt-tile { animation: tileGlow 5s ease-in-out infinite; }
+"""
+        )
+
+    tw, th = 166.0, 62.0
+    gx, gy = 16.0, 14.0
+    start_x, start_y = rx, 94.0
+    accents = [TANGERINE, BUTTER, SAGE, BLUSH]
+
+    for idx, (slug, lbl) in enumerate(skills):
+        col_i = idx % 5
+        row_i = idx // 5
+        tx = start_x + col_i * (tw + gx)
+        ty = start_y + row_i * (th + gy)
+        ic = ICONS[slug]
+        ic_col = ic["hex"]
+        if slug in ("express", "openjdk", "github", "json"):
+            ic_col = TEXT
+        accent = accents[idx % len(accents)]
+        delay = f"{(idx * 0.25) % 5.0:.2f}s"
+        cls = "" if STATIC else 'class="jt-tile"'
+
         card.add(
-            f'<circle cx="{rcx}" cy="{rcy}" r="{ring_r}" stroke="{col}" stroke-width="5" '
-            f'stroke-linecap="round" stroke-dasharray="{circ:.1f}" stroke-dashoffset="{target_off:.1f}" '
-            f'transform="rotate(-90 {rcx} {rcy})">{ring_anim}</circle>'
+            f'<rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="12" '
+            f'fill="{SURFACE}" stroke="{accent}" stroke-opacity="0.35" stroke-width="1.2" {cls} style="animation-delay:{delay}"/>'
         )
-        card.add(card.mono(rcx, rcy + 4, f"{int(pct * 100)}%", size=10, fill=TEXT, anchor="middle"))
-        card.add(card.text(bx + 72, ry + 34, r_lbl, font="b800", size=14, fill=col))
-        card.add(card.mono(bx + 72, ry + 54, r_sub, size=11.5, fill=MUTED))
+        card.add(card.icon(slug, tx + 16, ty + 19, 24, color=ic_col))
+        card.add(card.text(tx + 50, ty + 36, lbl, font="b700", size=13.5, fill=TEXT))
 
     return card.render()
 
@@ -3056,41 +3261,36 @@ def build_connect() -> str:
             f'stroke="{BUTTER}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">{nudge}</path>'
         )
 
-    # Right side: Connect headline + 3 quick highlight panels
+    # Right side: // JOIN THE SQUAD + 2x2 glassmorphic contact cards
     rx = 338.0
-    card.add(card.text(rx, 122, "Let's Build Something That Scales", font="b800", size=34, fill=TEXT))
-    card.add(
-        card.text(
-            rx,
-            152,
-            "Open for Full Stack MERN & Adobe Workfront Fusion engineering roles — pick a link below!",
-            font="b500",
-            size=15,
-            fill=MUTED,
-        )
-    )
+    card.add(card.mono(rx, 98, "// JOIN THE SQUAD", size=11.5, fill=BUTTER, letter_spacing=1.2))
+    card.add(card.text(rx, 134, "Let's build something legendary", font="b800", size=32, fill=TEXT))
 
     highlights = [
-        ("gmail", "Direct Email", PROFILE["email"], TANGERINE),
+        ("github", "GitHub", f"github.com/{USERNAME}", TANGERINE),
+        ("gmail", "Direct Email", PROFILE["email"], "#E2383F"),
         ("linkedin", "LinkedIn", "linkedin.com/in/mahesh225", BUTTER),
-        ("github", "GitHub & Coding", "20 Repos · LeetCode · GFG · CodeChef", SAGE),
+        ("leetcode", "LeetCode & Coding", "leetcode.com/u/mahesh225143", SAGE),
     ]
-    cw = 286.0
-    gap = 16.0
-    hy = 186.0
+    cw = 436.0
+    ch = 64.0
+    gap_x = 18.0
+    gap_y = 14.0
+    hy0 = 156.0
     for idx, (slug, title, sub, col) in enumerate(highlights):
-        hx = rx + idx * (cw + gap)
-        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="106" rx="14" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="4" rx="2" fill="{col}"/>')
+        col_i = idx % 2
+        row_i = idx // 2
+        hx = rx + col_i * (cw + gap_x)
+        hy = hy0 + row_i * (ch + gap_y)
+        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="{ch}" rx="13" fill="{SURFACE}" stroke="{col}" stroke-opacity="0.45" stroke-width="1.2"/>')
         ic_col = col if slug == "github" else ICONS[slug]["hex"]
-        card.add(f'<rect x="{hx + 16}" y="{hy + 20}" width="36" height="36" rx="10" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
-        card.add(card.icon(slug, hx + 24, hy + 28, 20, color=ic_col))
-        card.add(card.text(hx + 64, hy + 36, title, font="b700", size=15.5, fill=TEXT))
-        card.add(card.mono(hx + 64, hy + 54, "CONNECT", size=10, fill=col))
-        card.add(card.mono(hx + 16, hy + 84, sub, size=11, fill=MUTED))
+        card.add(f'<rect x="{hx + 14}" y="{hy + 14}" width="36" height="36" rx="10" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(card.icon(slug, hx + 22, hy + 22, 20, color=ic_col))
+        card.add(card.text(hx + 64, hy + 29, title, font="b700", size=14.5, fill=TEXT))
+        card.add(card.mono(hx + 64, hy + 48, sub, size=11, fill=MUTED))
 
-    # Bottom subtle callout bar pointing down to the 7 clickable buttons
-    card.add(card.mono(rx + 445, 326, "v  CLICK ANY LINK BUTTON BELOW  v", size=11, fill=TANGERINE, anchor="middle", letter_spacing=1.3))
+    card.add(f'<circle cx="{rx + 6}" cy="318" r="3.5" fill="{SAGE}"/>')
+    card.add(card.mono(rx + 18, 321.5, "Open to freelance, collabs and full-time roles  ·  Click any button below", size=11, fill=MUTED))
 
     return card.render()
 
@@ -3134,7 +3334,7 @@ def build_link_button(slug: str, label: str, accent: str) -> str:
 
 def build_footer() -> str:
     card = Card(1280, 88)
-    msg = "Thanks for stopping by — let's build something that scales."
+    msg = "Dattebayo — Thanks for stopping by, keep coding, keep growing."
     prompt = "~/mahesh225143 $ "
     pw = FONTS.measure(prompt, "mono", 15)
     mw = FONTS.measure(msg, "mono", 15)
@@ -3180,7 +3380,9 @@ def main() -> None:
 
     write_card("01-header.svg", build_header(data))
     write_card("01b-id-badge.svg", build_id_badge(data))
+    write_card("01c-ninja-way.svg", build_ninja_way())
     write_card("02-about.svg", build_about(data))
+    write_card("02b-jutsu-stack.svg", build_jutsu_stack())
     write_card("03-tech-stack.svg", build_tech_stack())
     write_card("04a-stats.svg", build_stats(data))
     write_card("04b-languages.svg", build_languages(data))
