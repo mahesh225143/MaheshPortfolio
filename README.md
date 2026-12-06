@@ -75,20 +75,20 @@
 
 <div align="center">
 
-| Repository | Stack | Focus | Link |
-| :--- | :--- | :--- | :--- |
-| **MangoBarProject** | React 19, TypeScript, Tailwind, Vite | Full-stack web app with Framer Motion & backend API | [View Repo](https://github.com/mahesh225143/MangoBarProject) |
-| **Ecommerce** | React, Redux, Node.js, MongoDB, Razorpay | Full-stack MERN store with admin RBAC & checkout | [View Repo](https://github.com/mahesh225143/Ecommerce) |
-| **VoiceAuth-CCP-Module** | TypeScript, REST API | Voice authentication API & CCP integration | [View Repo](https://github.com/mahesh225143/VoiceAuth-CCP-Module) |
-| **studentTracker** | TypeScript, CSS, JavaScript | University student tracking platform | [View Repo](https://github.com/mahesh225143/studentTracker) |
-| **RESUME-BUILDER** | JavaScript, HTML, CSS | Interactive browser resume generator | [View Repo](https://github.com/mahesh225143/RESUME-BUILDER) |
-| **voice_biometrics** | Python | Voice biometrics processing & matching | [View Repo](https://github.com/mahesh225143/voice_biometrics) |
-| **Text_to_video** | Python, Jupyter Notebook | Text-to-video generation experiment | [View Repo](https://github.com/mahesh225143/Text_to_video) |
-| **Hospital** | HTML, CSS, JavaScript | Online hospital appointment booking app | [View Repo](https://github.com/mahesh225143/Hospital) |
-| **ProjectConsult** | JavaScript | Consulting services web platform | [View Repo](https://github.com/mahesh225143/ProjectConsult) |
-| **Selenium-Testing** | Selenium, HTML | Automated browser UI testing suite | [View Repo](https://github.com/mahesh225143/Selenium-Testing) |
-| **Movieswebsite** | JavaScript | Movies browsing & discovery web app | [View Repo](https://github.com/mahesh225143/Movieswebsite) |
-| **APITestingStudentDetails** | REST API | Student API test suite & endpoints | [View Repo](https://github.com/mahesh225143/APITestingStudentDetails) |
+| Repository | Stack | Focus |
+| :--- | :--- | :--- |
+| [**MangoBarProject**](https://github.com/mahesh225143/MangoBarProject) | React 19, TypeScript, Tailwind | Full-stack app with Framer Motion & API |
+| [**Ecommerce**](https://github.com/mahesh225143/Ecommerce) | React, Redux, Node, MongoDB | MERN store with RBAC & Razorpay |
+| [**VoiceAuth-CCP-Module**](https://github.com/mahesh225143/VoiceAuth-CCP-Module) | TypeScript, REST API | Voice auth API & CCP integration |
+| [**studentTracker**](https://github.com/mahesh225143/studentTracker) | TypeScript, CSS, JS | University student tracking platform |
+| [**RESUME-BUILDER**](https://github.com/mahesh225143/RESUME-BUILDER) | JavaScript, HTML, CSS | Interactive browser resume builder |
+| [**voice_biometrics**](https://github.com/mahesh225143/voice_biometrics) | Python | Voice biometrics matching & auth |
+| [**Text_to_video**](https://github.com/mahesh225143/Text_to_video) | Python, Jupyter | Text-to-video generation notebook |
+| [**Hospital**](https://github.com/mahesh225143/Hospital) | HTML, CSS, JS | Online appointment booking app |
+| [**ProjectConsult**](https://github.com/mahesh225143/ProjectConsult) | JavaScript | Consulting services web platform |
+| [**Selenium-Testing**](https://github.com/mahesh225143/Selenium-Testing) | Selenium, HTML | Automated browser UI testing suite |
+| [**Movieswebsite**](https://github.com/mahesh225143/Movieswebsite) | JavaScript | Movie discovery web application |
+| [**APITestingStudentDetails**](https://github.com/mahesh225143/APITestingStudentDetails) | REST API | Student API test collection |
 
 </div>
 
