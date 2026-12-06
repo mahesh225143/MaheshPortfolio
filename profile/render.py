@@ -1206,14 +1206,29 @@ def build_header(data: dict[str, Any]) -> str:
         sp_xml, _ = card.pill(716 - sp_w, 28, "SAMPLE DATA", size=10, fg=BUTTER, bg=SURFACE_ALT, stroke=BORDER, height=22)
         card.add(sp_xml)
 
-    # Greeting + Large Gradient Name
+    # Greeting + Large Gradient Name (rising mask reveal with fill-mode: both)
     card.add(card.text(lx, 90, "Hi, I'm", font="b700", size=22, fill=TEXT))
-    card.add(card.text(lx, 150, PROFILE["name_lines"][0], font="b800", size=60, fill="url(#nameGrad1)", letter_spacing=-1.4))
-    card.add(card.text(lx, 210, PROFILE["name_lines"][1], font="b800", size=60, fill="url(#nameGrad2)", letter_spacing=-1.4))
+    if STATIC:
+        card.add(card.text(lx, 150, PROFILE["name_lines"][0], font="b800", size=60, fill="url(#nameGrad1)", letter_spacing=-1.4))
+        card.add(card.text(lx, 210, PROFILE["name_lines"][1], font="b800", size=60, fill="url(#nameGrad2)", letter_spacing=-1.4))
+    else:
+        card.add_def('<clipPath id="nameRevealClip"><rect x="40" y="92" width="680" height="140"/></clipPath>')
+        card.add(
+            '<g clip-path="url(#nameRevealClip)">'
+            '<g class="hdr-rise rm-show">'
+            + card.text(lx, 150, PROFILE["name_lines"][0], font="b800", size=60, fill="url(#nameGrad1)", letter_spacing=-1.4)
+            + card.text(lx, 210, PROFILE["name_lines"][1], font="b800", size=60, fill="url(#nameGrad2)", letter_spacing=-1.4)
+            + "</g></g>"
+        )
 
     # Accent underline below name (clear of descenders)
-    card.add(f'<rect x="{lx}" y="232" width="128" height="4" rx="2" fill="{TANGERINE}"/>')
-    card.add(f'<rect x="{lx + 134}" y="232" width="54" height="4" rx="2" fill="{BUTTER}"/>')
+    ul_cls = "rm-show" if STATIC else "hdr-ul rm-show"
+    card.add(
+        f'<g class="{ul_cls}">'
+        f'<rect x="{lx}" y="232" width="128" height="4" rx="2" fill="{TANGERINE}"/>'
+        f'<rect x="{lx + 134}" y="232" width="54" height="4" rx="2" fill="{BUTTER}"/>'
+        f"</g>"
+    )
 
     # Konoha swirl icon + cycling role subtitle
     sw_y = 268.0
@@ -1262,8 +1277,10 @@ def build_header(data: dict[str, Any]) -> str:
         card.add(card.mono(px + 14, py + 43, lbl, size=9.5, fill=col))
         px += pw + 12.0
 
-    # Green-bordered OPEN TO COLLAB pill
+    # Green-bordered OPEN TO COLLAB pill with pulsing live dot
+    dot_pulse = "" if STATIC else '<animate attributeName="r" values="4;8;4" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0.1;0.7" dur="1.8s" repeatCount="indefinite"/>'
     card.add(f'<rect x="{px}" y="{py}" width="172" height="52" rx="11" fill="#10221A" stroke="#2FD48A" stroke-opacity="0.55" stroke-width="1.2"/>')
+    card.add(f'<circle cx="{px + 20}" cy="{py + 26}" r="6" fill="#2FD48A" opacity="0.35">{dot_pulse}</circle>')
     card.add(f'<circle cx="{px + 20}" cy="{py + 26}" r="4" fill="#2FD48A"/>')
     card.add(card.mono(px + 34, py + 23, "OPEN TO", size=10.5, fill="#2FD48A"))
     card.add(card.mono(px + 34, py + 39, "COLLAB", size=10.5, fill="#2FD48A"))
@@ -1272,34 +1289,135 @@ def build_header(data: dict[str, Any]) -> str:
     card.add(card.mono(lx, 442, "NINDO  ·", size=11, fill=MUTED))
     card.add(card.mono(lx + 70, 442, '"I don\'t just watch anime. I summon workflows."', size=11, fill=TANGERINE))
 
-    # ---- RIGHT COLUMN: HUD Camera Viewfinder + Naruto Anime Boy Portrait ----
+    # ---- RIGHT COLUMN: HUD Camera Viewfinder + Animated Naruto Boy Portrait ----
     cx, cy = 984.0, 232.0
-    card.add(f'<circle cx="{cx}" cy="{cy}" r="220" fill="url(#hdrGlow)"/>')
+    glow_anim = "" if STATIC else '<animate attributeName="opacity" values="0.7;1;0.7" dur="3.5s" repeatCount="indefinite"/>'
+    card.add(f'<circle cx="{cx}" cy="{cy}" r="220" fill="url(#hdrGlow)">{glow_anim}</circle>')
 
-    # Portrait inside radial edge-fade mask
-    portrait_uri = data.get("id_portrait_uri", data["avatar_uri"])
-    scan_el = "" if STATIC else (
-        '<rect x="740" y="34" width="110" height="400" fill="url(#scanGrad)">'
-        '<animateTransform attributeName="transform" type="translate" '
-        'values="-140 0;560 0;560 0" keyTimes="0;0.45;1" dur="5.5s" repeatCount="indefinite"/>'
-        '</rect>'
-    )
+    # Subtle spinning dashed chakra ring behind portrait
+    ring_spin = "" if STATIC else '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="18s" repeatCount="indefinite"/>'
     card.add(
-        f'<g mask="url(#heroPortraitMask)">'
-        f'<image href="{portrait_uri}" x="772" y="34" width="424" height="398" preserveAspectRatio="xMidYMid slice"/>'
-        f"{scan_el}"
+        f'<g transform="translate({cx},{cy})">'
+        f'<circle cx="0" cy="0" r="182" stroke="{TANGERINE}" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="10 14">{ring_spin}</circle>'
         f"</g>"
     )
 
-    # HUD Viewfinder corner brackets
+    # ~450-tile mosaic assembly + portrait crossfade + scan sweep + HUD laser line
+    portrait_uri = data.get("id_portrait_uri", data["avatar_uri"])
+    tiles_xml: list[str] = []
+    # Map circular tile coordinates (-86..86) to viewfinder portrait box centered at (cx, cy)
+    tile_scale = 2.25
+    for t in data["avatar_tiles"]:
+        if STATIC:
+            break
+        tx = t["x"] * tile_scale
+        ty = t["y"] * tile_scale
+        ts = t["s"] * tile_scale + 0.5
+        tiles_xml.append(
+            f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{ts:.1f}" height="{ts:.1f}" rx="1.5" '
+            f'fill="{t["color"]}" class="av-tile" '
+            f'style="--dx:{t["dx"]}px;--dy:{t["dy"]}px;--r:{t["rot"]}deg;animation-delay:{t["delay"]}s"/>'
+        )
+
+    photo_cls = "rm-show" if STATIC else "av-photo rm-show"
+    photo_op = "1" if STATIC else "0"
+    scan_el = "" if STATIC else (
+        '<rect x="740" y="34" width="110" height="400" fill="url(#scanGrad)" class="av-scan"/>'
+    )
+    hud_laser = "" if STATIC else (
+        '<g opacity="0.75">'
+        '<line x1="772" y1="60" x2="1196" y2="60" stroke="#FFD45C" stroke-width="1.6" stroke-opacity="0.65">'
+        '<animate attributeName="y1" values="54;402;54" dur="4.8s" repeatCount="indefinite"/>'
+        '<animate attributeName="y2" values="54;402;54" dur="4.8s" repeatCount="indefinite"/>'
+        '</line>'
+        '</g>'
+    )
+    float_g_start = "" if STATIC else '<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="4.2s" repeatCount="indefinite"/>'
+    float_g_end = "" if STATIC else "</g>"
+
+    card.add(
+        f'<g mask="url(#heroPortraitMask)">'
+        f"{float_g_start}"
+        f'<g transform="translate({cx},{cy})">'
+        + "\n".join(tiles_xml)
+        + f'</g>'
+        f'<image href="{portrait_uri}" x="772" y="34" width="424" height="398" preserveAspectRatio="xMidYMid slice" '
+        f'opacity="{photo_op}" class="{photo_cls}"/>'
+        + scan_el
+        + hud_laser
+        + f"{float_g_end}"
+        f"</g>"
+    )
+
+    # Rising chakra energy embers around Naruto & laptop
+    if not STATIC:
+        embers = [
+            (832, 370, 2.5, TANGERINE, "0s", "3.2s"),
+            (876, 390, 2.0, BUTTER, "0.6s", "2.8s"),
+            (920, 360, 2.8, TANGERINE, "1.1s", "3.5s"),
+            (1048, 375, 2.2, BUTTER, "0.3s", "3.0s"),
+            (1096, 355, 2.6, TANGERINE, "1.4s", "3.4s"),
+            (1134, 385, 1.9, BUTTER, "0.9s", "2.7s"),
+            (812, 280, 2.1, TANGERINE, "1.8s", "3.1s"),
+            (1152, 260, 2.3, BUTTER, "0.4s", "3.3s"),
+        ]
+        for ex, ey, er, ecol, eb, ed in embers:
+            card.add(
+                f'<circle cx="{ex}" cy="{ey}" r="{er}" fill="{ecol}">'
+                f'<animate attributeName="cy" values="{ey};{ey - 85}" dur="{ed}" begin="{eb}" repeatCount="indefinite"/>'
+                f'<animate attributeName="opacity" values="0;0.9;0" dur="{ed}" begin="{eb}" repeatCount="indefinite"/>'
+                f"</circle>"
+            )
+
+    if not STATIC:
+        card.add_style(
+            """
+@keyframes hdrRise {
+  0%   { opacity: 0.35; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0px); }
+}
+@keyframes hdrUl {
+  0%   { opacity: 0; transform: scaleX(0.1); }
+  100% { opacity: 1; transform: scaleX(1); }
+}
+@keyframes tileLoop {
+  0%   { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }
+  10%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  26%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  74%  { opacity: 1; transform: translate(0px, 0px) rotate(0deg) scale(1); }
+  88%  { opacity: 0.9; transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.8)) rotate(var(--r)) scale(0.45); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(0.35); }
+}
+@keyframes photoFade {
+  0%, 16% { opacity: 0; }
+  28%, 70% { opacity: 1; }
+  82%, 100% { opacity: 0; }
+}
+@keyframes scanSweep {
+  0%, 28% { opacity: 0; transform: translateX(-180px) skewX(-20deg); }
+  38%     { opacity: 1; }
+  54%     { opacity: 0; transform: translateX(520px) skewX(-20deg); }
+  100%    { opacity: 0; transform: translateX(520px) skewX(-20deg); }
+}
+.hdr-rise { animation: hdrRise 0.85s cubic-bezier(.2,.8,.2,1) both; }
+.hdr-ul { transform-box: fill-box; transform-origin: left center; animation: hdrUl 0.9s 0.2s cubic-bezier(.2,.8,.2,1) both; }
+.av-tile { transform-box: fill-box; transform-origin: center; animation: tileLoop 14s cubic-bezier(.22,.8,.36,1) infinite; }
+.av-photo { animation: photoFade 14s ease-in-out infinite; }
+.av-scan { animation: scanSweep 14s ease-in-out infinite; }
+"""
+        )
+
+    # HUD Viewfinder corner brackets (draw-in animation)
     vx0, vy0, vx1, vy1 = 744.0, 32.0, 1226.0, 434.0
     bk = 26.0
+    bk_anim = "" if STATIC else '<animate attributeName="stroke-dashoffset" from="60" to="0" dur="0.9s" fill="freeze"/>'
     card.add(
         f'<path d="M{vx0} {vy0+bk} V{vy0} H{vx0+bk} '
         f'M{vx1-bk} {vy0} H{vx1} V{vy0+bk} '
         f'M{vx0} {vy1-bk} V{vy1} H{vx0+bk} '
         f'M{vx1-bk} {vy1} H{vx1} V{vy1-bk}" '
-        f'stroke="{TANGERINE}" stroke-opacity="0.85" stroke-width="2.2" stroke-linecap="round" fill="none"/>'
+        f'stroke="{TANGERINE}" stroke-opacity="0.85" stroke-width="2.2" stroke-linecap="round" '
+        f'stroke-dasharray="60" fill="none">{bk_anim}</path>'
     )
 
     # Subtle rotating shuriken icon in top-right corner of viewfinder

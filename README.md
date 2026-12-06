@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="profile/cards/01-header.svg?v=12" width="100%" alt="Mahesh Kumar Pallagani Header" />
+  <img src="profile/cards/01-header.svg?v=13" width="100%" alt="Mahesh Kumar Pallagani Header" />
 </p>
 
 <p align="center">
