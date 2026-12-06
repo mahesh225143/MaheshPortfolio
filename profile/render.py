@@ -161,19 +161,19 @@ TECH_RINGS = [
 PROJECTS = [
     {
         "file": "11a-project-1.svg",
-        "name": "Task-Manager-MERN",
+        "name": "MangoBarProject",
         "visibility": "Public",
-        "desc": "Secure MERN task manager with JWT auth, real-time updates, pagination, sorting, and optimized MongoDB queries.",
-        "lang": "JavaScript",
-        "tech": ["react", "nodedotjs", "express", "mongodb", "jsonwebtokens"],
+        "desc": "Full-stack React 19 + TypeScript application with Vite, Tailwind CSS, Framer Motion, and backend API services.",
+        "lang": "TypeScript",
+        "tech": ["react", "typescript", "tailwindcss", "vite"],
         "color": TANGERINE,
-        "url": f"https://github.com/{USERNAME}?tab=repositories",
+        "url": f"https://github.com/{USERNAME}/MangoBarProject",
     },
     {
         "file": "11b-project-2.svg",
         "name": "Ecommerce",
         "visibility": "Public",
-        "desc": "Full-stack MERN store with Redux cart, role-based admin dashboard, search filters, and Razorpay integration.",
+        "desc": "Full-stack MERN store with Redux cart, role-based admin dashboard, product filters, and Razorpay integration.",
         "lang": "JavaScript",
         "tech": ["react", "redux", "nodedotjs", "mongodb", "razorpay"],
         "color": BLUSH,
@@ -181,24 +181,41 @@ PROJECTS = [
     },
     {
         "file": "11c-project-3.svg",
-        "name": "Workfront-Salesforce-Sync",
+        "name": "VoiceAuth-CCP-Module",
         "visibility": "Public",
-        "desc": "Adobe Workfront Fusion scenarios synchronizing project create, update, and delete flows with Salesforce.",
-        "lang": "Fusion / REST",
-        "tech": ["adobe", "salesforce", "openapiinitiative", "json"],
+        "desc": "TypeScript API module for voice authentication workflows and contact center platform (CCP) integration.",
+        "lang": "TypeScript",
+        "tech": ["typescript", "openapiinitiative", "json", "html5"],
         "color": SAGE,
-        "url": f"https://github.com/{USERNAME}",
+        "url": f"https://github.com/{USERNAME}/VoiceAuth-CCP-Module",
     },
     {
         "file": "11d-project-4.svg",
-        "name": "WBS-Multi-System-Automation",
+        "name": "studentTracker",
         "visibility": "Public",
-        "desc": "Enterprise Fusion pipelines automating WBS lifecycle closure, request acknowledgements, and CRM/DAM sync.",
-        "lang": "Automation",
-        "tech": ["adobe", "mulesoft", "postman", "jira"],
+        "desc": "University student tracking platform engineered in TypeScript with structured academic records and views.",
+        "lang": "TypeScript",
+        "tech": ["typescript", "javascript", "css", "git"],
         "color": BUTTER,
-        "url": f"https://github.com/{USERNAME}",
+        "url": f"https://github.com/{USERNAME}/studentTracker",
     },
+]
+
+MORE_REPOS = [
+    ("RESUME-BUILDER", "JavaScript", "Interactive resume builder app", TANGERINE),
+    ("voice_biometrics", "Python", "Voice biometrics processing", BUTTER),
+    ("Text_to_video", "Python / ML", "Text-to-video generation notebook", SAGE),
+    ("Hospital", "Web App", "Online appointment booking system", BLUSH),
+    ("ProjectConsult", "JavaScript", "Consulting services web platform", TANGERINE),
+    ("Selenium-Testing", "Automation", "Selenium browser testing suite", SAGE),
+    ("Movieswebsite", "JavaScript", "Movie discovery web interface", BUTTER),
+    ("APITestingStudentDetails", "REST API", "Student API testing collection", BLUSH),
+]
+
+ENTERPRISE_WORK = [
+    ("Workfront-Salesforce Sync", "Fusion · REST · OAuth", "Bidirectional project create, update, and delete synchronization.", TANGERINE),
+    ("WBS & Request Automation", "Workfront · MuleSoft", "Automated WBS code closure and instant ticket acknowledgements.", BUTTER),
+    ("Task Manager (MERN)", "React · Node · MongoDB", "JWT-authenticated task manager with real-time updates & pagination.", SAGE),
 ]
 
 COMPETITIVE_PLATFORMS = [
@@ -2932,6 +2949,47 @@ def build_project_card(proj: dict[str, Any]) -> str:
     return card.render()
 
 
+def build_more_projects() -> str:
+    card = Card(1280, 340)
+    card.add(card.mono(36, 36, "~/repositories", size=11.5, fill=TANGERINE))
+    card.add(card.text(36, 64, "More GitHub Repositories & Enterprise Builds", font="b800", size=24, fill=TEXT))
+    cnt_xml, _ = card.pill(1106, 34, "20 PUBLIC REPOS", size=10.5, fg=SAGE, bg=SURFACE, stroke=BORDER, height=24, dot=SAGE)
+    card.add(cnt_xml)
+
+    # Top row: 3 Enterprise & Flagship MERN Projects
+    ew_w = 392.0
+    ew_gap = 16.0
+    for idx, (title, stack, desc, col) in enumerate(ENTERPRISE_WORK):
+        bx = 36.0 + idx * (ew_w + ew_gap)
+        by = 86.0
+        card.add(f'<rect x="{bx}" y="{by}" width="{ew_w}" height="96" rx="13" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{bx}" y="{by + 16}" width="3.5" height="64" rx="1.75" fill="{col}"/>')
+        card.add(card.text(bx + 16, by + 28, title, font="b700", size=15.5, fill=TEXT))
+        card.add(card.mono(bx + 16, by + 46, stack, size=10.5, fill=col))
+        lines = FONTS.wrap(desc, "b500", 12.5, ew_w - 30)[:2]
+        dy = by + 66.0
+        for ln in lines:
+            card.add(card.text(bx + 16, dy, ln, font="b500", size=12.5, fill=MUTED))
+            dy += 17.0
+
+    # Bottom 2x4 grid: 8 More Real GitHub Repositories
+    rw = 290.0
+    rgap = 16.0
+    for idx, (rname, rlang, rdesc, col) in enumerate(MORE_REPOS):
+        col_i = idx % 4
+        row_i = idx // 4
+        rx = 36.0 + col_i * (rw + rgap)
+        ry = 198.0 + row_i * 62.0
+        card.add(f'<rect x="{rx}" y="{ry}" width="{rw}" height="52" rx="11" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<circle cx="{rx + 16}" cy="{ry + 18}" r="4" fill="{col}"/>')
+        name_lbl = rname if FONTS.measure(rname, "b700", 13) <= 170 else rname[:17] + "..."
+        card.add(card.text(rx + 28, ry + 22, name_lbl, font="b700", size=13, fill=TEXT))
+        card.add(card.mono(rx + rw - 12, ry + 21, rlang, size=10, fill=col, anchor="end"))
+        card.add(card.mono(rx + 28, ry + 40, rdesc, size=10.5, fill=MUTED))
+
+    return card.render()
+
+
 # ---------------------------------------------------------------------------
 # Card 12: 7 Link Buttons (172 x 74 each) + Monospace Footer (1280 x 88)
 # ---------------------------------------------------------------------------
@@ -3030,6 +3088,8 @@ def main() -> None:
 
     for proj in PROJECTS:
         write_card(proj["file"], build_project_card(proj))
+
+    write_card("11e-more-projects.svg", build_more_projects())
 
     for filename, slug, label, _, accent in LINK_BUTTONS:
         write_card(filename, build_link_button(slug, label, accent))
