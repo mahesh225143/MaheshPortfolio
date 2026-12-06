@@ -3209,88 +3209,59 @@ def build_more_projects() -> str:
 def build_connect() -> str:
     card = Card(1280, 355)
     card.add_def(
-        '<radialGradient id="chakraFloor" cx="50%" cy="50%" r="50%">'
-        f'<stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.32"/>'
-        f'<stop offset="55%" stop-color="{BUTTER}" stop-opacity="0.10"/>'
-        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
-        "</radialGradient>"
-    )
-    card.add_def(
         '<pattern id="connDots" width="22" height="22" patternUnits="userSpaceOnUse">'
         f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
         "</pattern>"
     )
     card.add('<rect x="1" y="1" width="1278" height="353" fill="url(#connDots)" opacity="0.45"/>')
 
-    # Left: Full-body Naruto anime boy pointing toward the links
-    pointing_path = ASSETS_DIR / "naruto-pointing.png"
-    if pointing_path.exists():
-        p_b64 = base64.b64encode(pointing_path.read_bytes()).decode("ascii")
-        p_uri = f"data:image/png;base64,{p_b64}"
-        card.add(f'<ellipse cx="196" cy="322" rx="125" ry="22" fill="url(#chakraFloor)"/>')
-        float_anim = "" if STATIC else (
-            '<animateTransform attributeName="transform" type="translate" '
-            'values="0 0;0 -5;0 0" dur="3.8s" repeatCount="indefinite"/>'
-        )
+    # Left: Framed Itachi anime boy on stone throne artwork
+    card.add_def('<clipPath id="itachiClip"><rect x="30" y="24" width="532" height="307" rx="16"/></clipPath>')
+    itachi_path = ASSETS_DIR / "itachi-throne.jpg"
+    if itachi_path.exists():
+        i_b64 = base64.b64encode(itachi_path.read_bytes()).decode("ascii")
+        i_uri = f"data:image/jpeg;base64,{i_b64}"
         card.add(
-            f"<g>{float_anim}"
-            f'<image href="{p_uri}" x="66" y="16" width="249" height="330" preserveAspectRatio="xMidYMid meet"/>'
+            f'<g clip-path="url(#itachiClip)">'
+            f'<image href="{i_uri}" x="30" y="24" width="532" height="307" preserveAspectRatio="xMidYMid slice"/>'
             f"</g>"
         )
-
-    # Glowing handle sign beside his hand
-    sign_x, sign_y = 338.0, 52.0
-    sw = FONTS.measure("@mahesh225143", "mono", 12) + 28
-    card.add(
-        f'<rect x="{sign_x}" y="{sign_y}" width="{sw:.1f}" height="28" rx="14" '
-        f'fill="{SURFACE}" stroke="{TANGERINE}" stroke-width="1.3"/>'
-    )
-    card.add(f'<circle cx="{sign_x + 14}" cy="{sign_y + 14}" r="3.5" fill="{BUTTER}"/>')
-    card.add(card.mono(sign_x + 24, sign_y + 18, "@mahesh225143", size=12, fill=TANGERINE))
-
-    # Animated nudging chevron arrows
-    for a_i in range(3):
-        ax = sign_x + sw + 16 + a_i * 14
-        ay = sign_y + 14
-        nudge = "" if STATIC else (
-            f'<animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" '
-            f'begin="{a_i * 0.22:.2f}s" repeatCount="indefinite"/>'
-        )
+        pulse_op = "" if STATIC else '<animate attributeName="stroke-opacity" values="0.35;0.85;0.35" dur="4s" repeatCount="indefinite"/>'
         card.add(
-            f'<path d="M{ax} {ay - 5} L{ax + 6} {ay} L{ax} {ay + 5}" '
-            f'stroke="{BUTTER}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">{nudge}</path>'
+            f'<rect x="30" y="24" width="532" height="307" rx="16" stroke="#E2383F" stroke-opacity="0.45" stroke-width="1.4">{pulse_op}</rect>'
         )
 
-    # Right side: // JOIN THE SQUAD + 2x2 glassmorphic contact cards
-    rx = 338.0
-    card.add(card.mono(rx, 98, "// JOIN THE SQUAD", size=11.5, fill=BUTTER, letter_spacing=1.2))
-    card.add(card.text(rx, 134, "Let's build something legendary", font="b800", size=32, fill=TEXT))
+    # Right side: // JOIN THE SQUAD + 2x2 glassmorphic contact cards (matching attached Itachi card)
+    rx = 594.0
+    card.add(card.mono(rx, 58, "// JOIN THE SQUAD", size=11.5, fill="#E2383F", letter_spacing=1.2))
+    card.add(card.text(rx, 96, "Let's build something legendary", font="b800", size=31, fill=TEXT))
 
     highlights = [
-        ("github", "GitHub", f"github.com/{USERNAME}", TANGERINE),
-        ("gmail", "Direct Email", PROFILE["email"], "#E2383F"),
+        ("github", "GitHub", f"github.com/{USERNAME}", BORDER),
+        ("gmail", "Email", PROFILE["email"], "#E2383F"),
         ("linkedin", "LinkedIn", "linkedin.com/in/mahesh225", BUTTER),
-        ("leetcode", "LeetCode & Coding", "leetcode.com/u/mahesh225143", SAGE),
+        ("leetcode", "LeetCode", "leetcode.com/u/mahesh225143", SAGE),
     ]
-    cw = 436.0
-    ch = 64.0
+    cw = 316.0
+    ch = 74.0
     gap_x = 18.0
-    gap_y = 14.0
-    hy0 = 156.0
+    gap_y = 16.0
+    hy0 = 122.0
     for idx, (slug, title, sub, col) in enumerate(highlights):
         col_i = idx % 2
         row_i = idx // 2
         hx = rx + col_i * (cw + gap_x)
         hy = hy0 + row_i * (ch + gap_y)
-        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="{ch}" rx="13" fill="{SURFACE}" stroke="{col}" stroke-opacity="0.45" stroke-width="1.2"/>')
-        ic_col = col if slug == "github" else ICONS[slug]["hex"]
-        card.add(f'<rect x="{hx + 14}" y="{hy + 14}" width="36" height="36" rx="10" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
-        card.add(card.icon(slug, hx + 22, hy + 22, 20, color=ic_col))
-        card.add(card.text(hx + 64, hy + 29, title, font="b700", size=14.5, fill=TEXT))
-        card.add(card.mono(hx + 64, hy + 48, sub, size=11, fill=MUTED))
+        stroke_op = "0.55" if col != BORDER else "1"
+        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="{ch}" rx="13" fill="{SURFACE}" stroke="{col}" stroke-opacity="{stroke_op}" stroke-width="1.2"/>')
+        ic_col = TEXT if slug == "github" else ICONS[slug]["hex"]
+        card.add(f'<rect x="{hx + 16}" y="{hy + 17}" width="40" height="40" rx="11" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(card.icon(slug, hx + 25, hy + 26, 22, color=ic_col))
+        card.add(card.text(hx + 68, hy + 34, title, font="b700", size=15, fill=TEXT))
+        card.add(card.mono(hx + 68, hy + 53, sub, size=11, fill=MUTED))
 
-    card.add(f'<circle cx="{rx + 6}" cy="318" r="3.5" fill="{SAGE}"/>')
-    card.add(card.mono(rx + 18, 321.5, "Open to freelance, collabs and full-time roles  ·  Click any button below", size=11, fill=MUTED))
+    card.add(f'<polygon points="{rx+5},{320} {rx+10},{325} {rx+5},{330} {rx},{325}" fill="{TANGERINE}"/>')
+    card.add(card.mono(rx + 18, 329, "Open to freelance, collabs and full-time roles", size=11.5, fill=MUTED))
 
     return card.render()
 
