@@ -1764,24 +1764,29 @@ def build_ninja_way() -> str:
     )
     card.add('<rect x="1" y="1" width="1278" height="388" fill="url(#nwDots)" opacity="0.45"/>')
 
-    # Left: Confident arms-crossed Naruto anime boy panel
-    card.add(f'<rect x="28" y="24" width="320" height="342" rx="16" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
-    card.add(f'<circle cx="188" cy="195" r="145" fill="url(#nwGlow)"/>')
-    conf_path = ASSETS_DIR / "naruto-confident.png"
-    if conf_path.exists():
-        c_b64 = base64.b64encode(conf_path.read_bytes()).decode("ascii")
-        c_uri = f"data:image/png;base64,{c_b64}"
-        card.add(f'<image href="{c_uri}" x="98" y="28" width="180" height="334" preserveAspectRatio="xMidYMid meet"/>')
+    # Left: Dual anime boy shinobi arms-crossed panel (matching reference layout)
+    card.add_def('<clipPath id="nwDuoClip"><rect x="28" y="24" width="428" height="342" rx="16"/></clipPath>')
+    duo_path = ASSETS_DIR / "naruto-duo.jpg"
+    if duo_path.exists():
+        d_b64 = base64.b64encode(duo_path.read_bytes()).decode("ascii")
+        d_uri = f"data:image/jpeg;base64,{d_b64}"
+        card.add(
+            f'<g clip-path="url(#nwDuoClip)">'
+            f'<image href="{d_uri}" x="28" y="24" width="428" height="342" preserveAspectRatio="xMidYMid slice"/>'
+            f"</g>"
+        )
+        card.add(f'<rect x="28" y="24" width="428" height="342" rx="16" stroke="{BORDER}" stroke-width="1.2"/>')
 
     # Konoha-inspired swirl accent badge in top-left of art box
-    card.add(f'<circle cx="58" cy="54" r="16" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="1.3"/>')
+    card.add(f'<circle cx="56" cy="52" r="15" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-width="1.3"/>')
     card.add(
-        '<path d="M58 54 c2 -3 6 -3 7 0 c1 4 -3 8 -8 8 c-6 0 -10 -5 -9 -11 c1 -7 8 -11 15 -9" '
+        '<path d="M56 52 c2 -3 6 -3 7 0 c1 4 -3 8 -8 8 c-6 0 -10 -5 -9 -11 c1 -7 8 -11 15 -9" '
         f'stroke="{TANGERINE}" stroke-width="1.8" stroke-linecap="round" fill="none"/>'
     )
 
     # Right column
-    rx = 378.0
+    rx = 486.0
+    rw_col = 762.0
     card.add(card.mono(rx, 46, "// MY NINJA WAY", size=12, fill=TANGERINE, letter_spacing=1.2))
     card.add(card.text(rx, 82, "Believe it — then ship it", font="b800", size=32, fill=TEXT))
     card.add(
@@ -1802,7 +1807,7 @@ def build_ninja_way() -> str:
     ]
     ry = 132.0
     for slug, title, desc, col in rows:
-        card.add(f'<rect x="{rx}" y="{ry}" width="866" height="58" rx="12" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{rx}" y="{ry}" width="{rw_col}" height="58" rx="12" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
         card.add(f'<rect x="{rx + 12}" y="{ry + 11}" width="36" height="36" rx="9" fill="{SURFACE_ALT}" stroke="{col}" stroke-opacity="0.55" stroke-width="1.1"/>')
         card.add(card.icon(slug, rx + 20, ry + 19, 20, color=col))
         card.add(card.text(rx + 62, ry + 26, title, font="b700", size=15, fill=TEXT))
@@ -1810,9 +1815,9 @@ def build_ninja_way() -> str:
         ry += 68.0
 
     # Bottom bordered quote strip
-    card.add(f'<rect x="{rx}" y="338" width="866" height="30" rx="15" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-opacity="0.45" stroke-width="1"/>')
+    card.add(f'<rect x="{rx}" y="338" width="{rw_col}" height="30" rx="15" fill="{SURFACE_ALT}" stroke="{TANGERINE}" stroke-opacity="0.45" stroke-width="1"/>')
     card.add(card.mono(rx + 18, 357, '"Write clean code and automate every repeatable workflow."', size=11.5, fill=TEXT))
-    card.add(card.mono(rx + 848, 357, "NINDO · B.TECH CSE 8.85", size=10.5, fill=BUTTER, anchor="end"))
+    card.add(card.mono(rx + rw_col - 16, 357, "NINDO · B.TECH CSE 8.85", size=10.5, fill=BUTTER, anchor="end"))
 
     return card.render()
 

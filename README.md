@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <img src="profile/cards/01c-ninja-way.svg?v=7" width="100%" alt="My Ninja Way — What I Build" />
+  <img src="profile/cards/01c-ninja-way.svg?v=8" width="100%" alt="My Ninja Way — What I Build" />
 </p>
 
 <p align="center">
