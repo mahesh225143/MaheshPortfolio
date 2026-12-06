@@ -37,6 +37,7 @@ from PIL import Image, ImageDraw
 ROOT_DIR = Path(__file__).resolve().parent
 REPO_DIR = ROOT_DIR.parent
 FONTS_DIR = ROOT_DIR / "fonts"
+ASSETS_DIR = ROOT_DIR / "assets"
 CARDS_DIR = ROOT_DIR / "cards"
 ICONS_PATH = ROOT_DIR / "icons.json"
 
@@ -81,7 +82,7 @@ PROFILE = {
     "experience": "2.6+ yrs · Summer Solutions & Deloitte",
     "college": "Bharath University, Chennai · B.Tech CSE (2018–2022)",
     "learning": "GraphQL, AWS & AI Workflow Automation",
-    "status": "Building scalable systems",
+    "status": "Believe it! · Building",
     "email": "maheshjob1234@gmail.com",
     "linkedin": "https://www.linkedin.com/in/mahesh225",
     "github": f"https://github.com/{USERNAME}",
@@ -706,15 +707,24 @@ def _fallback_avatar_image() -> Image.Image:
     return img
 
 
-def fetch_avatar_assets(avatar_url: str) -> tuple[str, list[dict[str, Any]], bool]:
-    """Return (circular PNG base64 URI, ~450 sampled mosaic tiles, is_sample)."""
+def fetch_avatar_assets(avatar_url: str) -> tuple[str, str, list[dict[str, Any]], bool]:
+    """Return (circular PNG base64 URI, square portrait PNG URI, ~450 mosaic tiles, is_sample)."""
     is_sample = False
-    try:
-        raw = _http_bytes(avatar_url)
-        img = Image.open(io.BytesIO(raw)).convert("RGB").resize((240, 240), Image.Resampling.LANCZOS)
-    except Exception:
-        img = _fallback_avatar_image()
-        is_sample = True
+    naruto_portrait = ASSETS_DIR / "naruto-portrait.png"
+    if naruto_portrait.exists():
+        img = Image.open(naruto_portrait).convert("RGB").resize((240, 240), Image.Resampling.LANCZOS)
+    else:
+        try:
+            raw = _http_bytes(avatar_url)
+            img = Image.open(io.BytesIO(raw)).convert("RGB").resize((240, 240), Image.Resampling.LANCZOS)
+        except Exception:
+            img = _fallback_avatar_image()
+            is_sample = True
+
+    # Square portrait PNG for ID badge frame
+    sq_buf = io.BytesIO()
+    img.resize((200, 200), Image.Resampling.LANCZOS).save(sq_buf, format="PNG", optimize=True)
+    square_uri = "data:image/png;base64," + base64.b64encode(sq_buf.getvalue()).decode("ascii")
 
     # Circular masked 200x200 PNG
     circ = img.resize((200, 200), Image.Resampling.LANCZOS).convert("RGBA")
@@ -753,7 +763,7 @@ def fetch_avatar_assets(avatar_url: str) -> tuple[str, list[dict[str, Any]], boo
                         "delay": round(rng.uniform(0.0, 1.35), 2),
                     }
                 )
-    return photo_uri, tiles, is_sample
+    return photo_uri, square_uri, tiles, is_sample
 
 
 def scrape_achievements(username: str) -> tuple[list[dict[str, Any]], bool]:
@@ -1036,8 +1046,9 @@ def fetch_github_data() -> dict[str, Any]:
     }
     data["weekly_totals"] = weeks
 
-    photo_uri, tiles, avatar_sample = fetch_avatar_assets(data["avatar_url"])
+    photo_uri, square_uri, tiles, avatar_sample = fetch_avatar_assets(data["avatar_url"])
     data["avatar_uri"] = photo_uri
+    data["id_portrait_uri"] = square_uri
     data["avatar_tiles"] = tiles
     data["is_sample_avatar"] = avatar_sample
 
@@ -1480,7 +1491,7 @@ def build_id_badge(data: dict[str, Any]) -> str:
         + f'<circle cx="72" cy="123.5" r="3.5" fill="{SAGE}"/>'
         + card.mono(80, 127, "LIVE", size=9.5, fill=SAGE)
         # Portrait + traveling perimeter light
-        + f'<image href="{data["avatar_uri"]}" x="-48" y="136" width="96" height="96" '
+        + f'<image href="{data.get("id_portrait_uri", data["avatar_uri"])}" x="-48" y="136" width="96" height="96" '
         f'clip-path="url(#idPhotoClip)" preserveAspectRatio="xMidYMid slice"/>'
         f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="{BORDER}" stroke-width="1.5"/>'
         f'<rect x="-48" y="136" width="96" height="96" rx="14" stroke="url(#travelGlow)" stroke-width="2.5" '
@@ -2990,6 +3001,100 @@ def build_more_projects() -> str:
     return card.render()
 
 
+def build_connect() -> str:
+    card = Card(1280, 355)
+    card.add_def(
+        '<radialGradient id="chakraFloor" cx="50%" cy="50%" r="50%">'
+        f'<stop offset="0%" stop-color="{TANGERINE}" stop-opacity="0.32"/>'
+        f'<stop offset="55%" stop-color="{BUTTER}" stop-opacity="0.10"/>'
+        f'<stop offset="100%" stop-color="{BG}" stop-opacity="0"/>'
+        "</radialGradient>"
+    )
+    card.add_def(
+        '<pattern id="connDots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="353" fill="url(#connDots)" opacity="0.45"/>')
+
+    # Left: Full-body Naruto anime boy pointing toward the links
+    pointing_path = ASSETS_DIR / "naruto-pointing.png"
+    if pointing_path.exists():
+        p_b64 = base64.b64encode(pointing_path.read_bytes()).decode("ascii")
+        p_uri = f"data:image/png;base64,{p_b64}"
+        card.add(f'<ellipse cx="196" cy="322" rx="125" ry="22" fill="url(#chakraFloor)"/>')
+        float_anim = "" if STATIC else (
+            '<animateTransform attributeName="transform" type="translate" '
+            'values="0 0;0 -5;0 0" dur="3.8s" repeatCount="indefinite"/>'
+        )
+        card.add(
+            f"<g>{float_anim}"
+            f'<image href="{p_uri}" x="66" y="16" width="249" height="330" preserveAspectRatio="xMidYMid meet"/>'
+            f"</g>"
+        )
+
+    # Glowing handle sign beside his hand
+    sign_x, sign_y = 338.0, 52.0
+    sw = FONTS.measure("@mahesh225143", "mono", 12) + 28
+    card.add(
+        f'<rect x="{sign_x}" y="{sign_y}" width="{sw:.1f}" height="28" rx="14" '
+        f'fill="{SURFACE}" stroke="{TANGERINE}" stroke-width="1.3"/>'
+    )
+    card.add(f'<circle cx="{sign_x + 14}" cy="{sign_y + 14}" r="3.5" fill="{BUTTER}"/>')
+    card.add(card.mono(sign_x + 24, sign_y + 18, "@mahesh225143", size=12, fill=TANGERINE))
+
+    # Animated nudging chevron arrows
+    for a_i in range(3):
+        ax = sign_x + sw + 16 + a_i * 14
+        ay = sign_y + 14
+        nudge = "" if STATIC else (
+            f'<animate attributeName="opacity" values="0.25;1;0.25" dur="1.4s" '
+            f'begin="{a_i * 0.22:.2f}s" repeatCount="indefinite"/>'
+        )
+        card.add(
+            f'<path d="M{ax} {ay - 5} L{ax + 6} {ay} L{ax} {ay + 5}" '
+            f'stroke="{BUTTER}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">{nudge}</path>'
+        )
+
+    # Right side: Connect headline + 3 quick highlight panels
+    rx = 338.0
+    card.add(card.text(rx, 122, "Let's Build Something That Scales", font="b800", size=34, fill=TEXT))
+    card.add(
+        card.text(
+            rx,
+            152,
+            "Open for Full Stack MERN & Adobe Workfront Fusion engineering roles — pick a link below!",
+            font="b500",
+            size=15,
+            fill=MUTED,
+        )
+    )
+
+    highlights = [
+        ("gmail", "Direct Email", PROFILE["email"], TANGERINE),
+        ("linkedin", "LinkedIn", "linkedin.com/in/mahesh225", BUTTER),
+        ("github", "GitHub & Coding", "20 Repos · LeetCode · GFG · CodeChef", SAGE),
+    ]
+    cw = 286.0
+    gap = 16.0
+    hy = 186.0
+    for idx, (slug, title, sub, col) in enumerate(highlights):
+        hx = rx + idx * (cw + gap)
+        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="106" rx="14" fill="{SURFACE}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(f'<rect x="{hx}" y="{hy}" width="{cw}" height="4" rx="2" fill="{col}"/>')
+        ic_col = col if slug == "github" else ICONS[slug]["hex"]
+        card.add(f'<rect x="{hx + 16}" y="{hy + 20}" width="36" height="36" rx="10" fill="{SURFACE_ALT}" stroke="{BORDER}" stroke-width="1"/>')
+        card.add(card.icon(slug, hx + 24, hy + 28, 20, color=ic_col))
+        card.add(card.text(hx + 64, hy + 36, title, font="b700", size=15.5, fill=TEXT))
+        card.add(card.mono(hx + 64, hy + 54, "CONNECT", size=10, fill=col))
+        card.add(card.mono(hx + 16, hy + 84, sub, size=11, fill=MUTED))
+
+    # Bottom subtle callout bar pointing down to the 7 clickable buttons
+    card.add(card.mono(rx + 445, 326, "v  CLICK ANY LINK BUTTON BELOW  v", size=11, fill=TANGERINE, anchor="middle", letter_spacing=1.3))
+
+    return card.render()
+
+
 # ---------------------------------------------------------------------------
 # Card 12: 7 Link Buttons (172 x 74 each) + Monospace Footer (1280 x 88)
 # ---------------------------------------------------------------------------
@@ -3089,7 +3194,7 @@ def main() -> None:
     for proj in PROJECTS:
         write_card(proj["file"], build_project_card(proj))
 
-    write_card("11e-more-projects.svg", build_more_projects())
+    write_card("12-connect.svg", build_connect())
 
     for filename, slug, label, _, accent in LINK_BUTTONS:
         write_card(filename, build_link_button(slug, label, accent))
