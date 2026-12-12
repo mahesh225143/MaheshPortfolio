@@ -3272,18 +3272,242 @@ def build_connect() -> str:
     )
     card.add('<rect x="1" y="1" width="1278" height="353" fill="url(#connDots)" opacity="0.45"/>')
 
-    # Left: Framed Itachi anime boy on stone throne artwork
+def build_connect() -> str:
+    card = Card(1280, 355)
+    card.add_def(
+        '<pattern id="connDots" width="22" height="22" patternUnits="userSpaceOnUse">'
+        f'<circle cx="2" cy="2" r="1" fill="{BORDER}" opacity="0.65"/>'
+        "</pattern>"
+    )
+    card.add_def(
+        '<radialGradient id="itachiEyeGlow" cx="50%" cy="50%" r="50%">'
+        '<stop offset="0%" stop-color="#FF3B47" stop-opacity="0.95"/>'
+        '<stop offset="45%" stop-color="#E2383F" stop-opacity="0.45"/>'
+        '<stop offset="100%" stop-color="#E2383F" stop-opacity="0"/>'
+        "</radialGradient>"
+    )
+    card.add_def(
+        '<radialGradient id="itachiLantern" cx="50%" cy="50%" r="50%">'
+        f'<stop offset="0%" stop-color="{BUTTER}" stop-opacity="0.48"/>'
+        f'<stop offset="50%" stop-color="{TANGERINE}" stop-opacity="0.18"/>'
+        f'<stop offset="100%" stop-color="{TANGERINE}" stop-opacity="0"/>'
+        "</radialGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="itachiBeam" x1="0%" y1="0%" x2="100%" y2="0%">'
+        '<stop offset="0%" stop-color="#E2383F"/>'
+        f'<stop offset="55%" stop-color="{TANGERINE}"/>'
+        f'<stop offset="100%" stop-color="{BUTTER}"/>'
+        "</linearGradient>"
+    )
+    card.add_def(
+        '<linearGradient id="itachiScrim" x1="0%" y1="0%" x2="0%" y2="100%">'
+        '<stop offset="0%" stop-color="#0F1012" stop-opacity="0.45"/>'
+        '<stop offset="18%" stop-color="#0F1012" stop-opacity="0"/>'
+        '<stop offset="82%" stop-color="#0F1012" stop-opacity="0"/>'
+        '<stop offset="100%" stop-color="#0F1012" stop-opacity="0.78"/>'
+        "</linearGradient>"
+    )
+    card.add('<rect x="1" y="1" width="1278" height="353" fill="url(#connDots)" opacity="0.45"/>')
+
+    if not STATIC:
+        card.add_style(
+            """
+@keyframes itachiBreath {
+  0%, 100% { transform: scale(1) translate(0px, 0px); }
+  50%      { transform: scale(1.032) translate(-10px, -6px); }
+}
+@keyframes itachiSkillBob {
+  0%, 100% { transform: translateY(0px); opacity: 0.86; }
+  50%      { transform: translateY(-5px); opacity: 1; }
+}
+@keyframes itachiSkillPulse {
+  0%, 70%, 100% { stroke-opacity: 0.42; }
+  85%           { stroke-opacity: 1; }
+}
+.itachi-cam { transform-origin: 330px 160px; animation: itachiBreath 7s ease-in-out infinite; }
+.itachi-skill-bob { animation: itachiSkillBob 3.6s ease-in-out infinite; }
+.itachi-skill-ring { animation: itachiSkillPulse 4.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .itachi-cam, .itachi-skill-bob, .itachi-skill-ring { animation: none !important; }
+}
+"""
+        )
+
+    # Left: Iconic animated Itachi "video" scene (660x380 viewBox mapped to 532x307)
     card.add_def('<clipPath id="itachiClip"><rect x="30" y="24" width="532" height="307" rx="16"/></clipPath>')
     itachi_path = ASSETS_DIR / "itachi-throne.jpg"
     if itachi_path.exists():
         i_b64 = base64.b64encode(itachi_path.read_bytes()).decode("ascii")
         i_uri = f"data:image/jpeg;base64,{i_b64}"
+
+        inner: list[str] = []
+        cam_cls = "" if STATIC else ' class="itachi-cam"'
+
+        # 1. Base artwork + rotating Sharingan moon ring + glowing eyes + lantern flicker
+        inner.append(f'<g{cam_cls}>')
+        inner.append(f'<image href="{i_uri}" x="0" y="0" width="660" height="380" preserveAspectRatio="xMidYMid slice"/>')
+
+        # Rotating Sharingan tomoe overlay on the crimson moon (center 330, 86)
+        moon_rot = (
+            ""
+            if STATIC
+            else '<animateTransform attributeName="transform" type="rotate" from="0 330 86" to="360 330 86" dur="16s" repeatCount="indefinite"/>'
+        )
+        inner.append(
+            f'<g opacity="0.28">'
+            f'<circle cx="330" cy="86" r="96" fill="none" stroke="#FF2A38" stroke-width="1.4" stroke-dasharray="14 8 4 8"/>'
+            f'<circle cx="330" cy="86" r="68" fill="none" stroke="#FF2A38" stroke-width="1.1" stroke-dasharray="8 12"/>'
+            f'<circle cx="330" cy="22" r="5" fill="#FF2A38"/>'
+            f'<circle cx="275" cy="118" r="5" fill="#FF2A38"/>'
+            f'<circle cx="385" cy="118" r="5" fill="#FF2A38"/>'
+            f'{moon_rot}</g>'
+        )
+
+        # Glowing Sharingan eyes (324, 86) & (343, 84) + expanding Tsukuyomi pulse ring
+        eye_anim = (
+            ""
+            if STATIC
+            else '<animate attributeName="opacity" values="0.35;1;0.45;0.95;0.35" keyTimes="0;0.2;0.45;0.7;1" dur="4.5s" repeatCount="indefinite"/>'
+        )
+        inner.append(
+            f'<g opacity="0.75">{eye_anim}'
+            '<circle cx="324" cy="86" r="6" fill="url(#itachiEyeGlow)"/>'
+            '<circle cx="343" cy="84" r="6" fill="url(#itachiEyeGlow)"/>'
+            '<circle cx="324" cy="86" r="1.8" fill="#FF4D58"/>'
+            '<circle cx="343" cy="84" r="1.8" fill="#FF4D58"/>'
+            '</g>'
+        )
+        if not STATIC:
+            inner.append(
+                '<circle cx="334" cy="85" r="12" fill="none" stroke="#FF3B47" stroke-width="1.6" opacity="0">'
+                '<animate attributeName="r" values="10;155" dur="4.5s" repeatCount="indefinite"/>'
+                '<animate attributeName="opacity" values="0;0.65;0" keyTimes="0;0.18;1" dur="4.5s" repeatCount="indefinite"/>'
+                '</circle>'
+            )
+
+        # Lantern flicker glow at (227, 326)
+        l_anim = "" if STATIC else '<animate attributeName="r" values="36;48;39;46;36" dur="2.6s" repeatCount="indefinite"/>'
+        inner.append(f'<circle cx="227" cy="326" r="42" fill="url(#itachiLantern)">{l_anim}</circle>')
+
+        # Energy streams flowing from Itachi's hands (320,114 & 368,224) outward to skills
+        flow_paths = [
+            ("M 320,114 Q 235,88 158,110", "#E2383F", "0s"),
+            ("M 320,122 Q 210,165 88,162", TANGERINE, "0.6s"),
+            ("M 320,128 Q 200,228 88,246", BUTTER, "1.2s"),
+            ("M 368,224 Q 445,175 502,110", BUTTER, "0.3s"),
+            ("M 368,224 Q 475,200 572,162", "#E2383F", "0.9s"),
+            ("M 368,224 Q 475,252 572,246", TANGERINE, "1.5s"),
+        ]
+        for idx_p, (d_str, p_col, p_delay) in enumerate(flow_paths):
+            dash_anim = (
+                ""
+                if STATIC
+                else f'<animate attributeName="stroke-dashoffset" from="60" to="0" dur="2.2s" begin="{p_delay}" repeatCount="indefinite"/>'
+            )
+            inner.append(
+                f'<path id="itPath{idx_p}" d="{d_str}" fill="none" stroke="{p_col}" '
+                f'stroke-width="1.6" stroke-opacity="0.48" stroke-dasharray="6 9">{dash_anim}</path>'
+            )
+            if not STATIC:
+                inner.append(
+                    f'<circle r="3.2" fill="{p_col}" opacity="0.9">'
+                    f'<animateMotion dur="2.2s" begin="{p_delay}" repeatCount="indefinite" path="{d_str}"/>'
+                    '</circle>'
+                )
+
+        inner.append("</g>")
+
+        # 2. Flying Karasu (crow silhouettes) across the crimson moon
+        if not STATIC:
+            crow_specs = [
+                ("M 260,115 Q 335,45 430,85", "4.8s", "0s", "0.95"),
+                ("M 420,120 Q 340,62 230,92", "5.4s", "1.1s", "0.85"),
+                ("M 290,140 Q 360,70 465,130", "4.2s", "2.3s", "0.75"),
+                ("M 390,95 Q 315,28 210,75", "5.8s", "0.5s", "0.70"),
+            ]
+            for c_path, c_dur, c_beg, c_sc in crow_specs:
+                inner.append(
+                    f'<g transform="scale({c_sc})">'
+                    '<path d="M-10,2 Q-4,-6 0,-1 Q4,-6 10,2 Q4,0 0,3 Q-4,0 -10,2 Z" fill="#0B0C0E" opacity="0.88">'
+                    '<animateTransform attributeName="transform" type="scale" values="1 1;1 0.35;1 1" dur="0.38s" repeatCount="indefinite"/>'
+                    '</path>'
+                    f'<animateMotion dur="{c_dur}" begin="{c_beg}" repeatCount="indefinite" rotate="auto" path="{c_path}"/>'
+                    '</g>'
+                )
+
+        # 3. Floating skill chips on left & right flanks (showing hands to skills!)
+        side_skills = [
+            (46, 54, "typescript", "TS", BUTTER, "0s"),
+            (46, 138, "tailwindcss", "Tailwind", TANGERINE, "0.6s"),
+            (46, 222, "nodedotjs", "Node.js", SAGE, "1.2s"),
+            (544, 54, "python", "Python", BUTTER, "0.3s"),
+            (544, 138, "docker", "Docker", TANGERINE, "0.9s"),
+            (544, 222, "graphql", "GraphQL", BLUSH, "1.5s"),
+        ]
+        for sx, sy, s_slug, s_lbl, s_col, s_delay in side_skills:
+            bob_cls = "" if STATIC else ' class="itachi-skill-bob"'
+            ring_cls = "" if STATIC else ' class="itachi-skill-ring"'
+            ic_col = ICONS[s_slug]["hex"]
+            inner.append(f'<g{bob_cls} style="animation-delay:{s_delay}">')
+            inner.append(
+                f'<rect x="{sx}" y="{sy}" width="70" height="44" rx="10" fill="#121418" fill-opacity="0.88" '
+                f'stroke="{s_col}" stroke-width="1.2" stroke-opacity="0.45"{ring_cls} style="animation-delay:{s_delay}"/>'
+            )
+            inner.append(card.icon(s_slug, sx + 26, sy + 7, 18, color=ic_col))
+            inner.append(card.mono(sx + 35, sy + 37, s_lbl, size=9, fill=TEXT, anchor="middle"))
+            inner.append("</g>")
+
+        # 4. Rising crimson/amber embers
+        if not STATIC:
+            ember_pts = [
+                (110, 340, 2.0, TANGERINE, "3.2s", "0.0s"),
+                (165, 360, 1.6, "#E2383F", "3.8s", "0.7s"),
+                (275, 355, 2.2, BUTTER, "2.9s", "1.4s"),
+                (395, 350, 1.8, "#E2383F", "3.5s", "0.3s"),
+                (470, 345, 2.0, TANGERINE, "3.1s", "1.9s"),
+                (555, 358, 1.5, BUTTER, "3.6s", "1.1s"),
+            ]
+            for ex, ey, er, ecol, edur, ebeg in ember_pts:
+                inner.append(
+                    f'<circle cx="{ex}" cy="{ey}" r="{er}" fill="{ecol}" opacity="0">'
+                    f'<animateTransform attributeName="transform" type="translate" from="0 0" to="14 -160" dur="{edur}" begin="{ebeg}" repeatCount="indefinite"/>'
+                    f'<animate attributeName="opacity" values="0;0.9;0.75;0" keyTimes="0;0.2;0.75;1" dur="{edur}" begin="{ebeg}" repeatCount="indefinite"/>'
+                    '</circle>'
+                )
+
+        # 5. Subtle top/bottom gradient scrim + Video Player HUD overlay
+        inner.append('<rect x="0" y="0" width="660" height="380" fill="url(#itachiScrim)"/>')
+
+        # Corner viewfinder brackets
+        for b_path in [
+            "M18,32 L18,16 L34,16",
+            "M642,32 L642,16 L626,16",
+            "M18,348 L18,364 L34,364",
+            "M642,348 L642,364 L626,364",
+        ]:
+            inner.append(f'<path d="{b_path}" fill="none" stroke="#E2383F" stroke-width="2" stroke-opacity="0.82"/>')
+
+        # REC badge + timeline bar
+        rec_anim = "" if STATIC else '<animate attributeName="opacity" values="1;0.25;1" dur="1.4s" repeatCount="indefinite"/>'
+        inner.append(f'<circle cx="34" cy="27" r="4" fill="#FF3B47">{rec_anim}</circle>')
+        inner.append(card.mono(45, 31, "REC · TSUKUYOMI.MP4", size=10.5, fill=TEXT, letter_spacing=0.9))
+        inner.append(card.mono(628, 31, "60FPS · GENJUTSU", size=10, fill=MUTED, anchor="end", letter_spacing=0.8))
+
+        inner.append(card.mono(28, 350, "SHINOBI.VID", size=9.5, fill=MUTED, letter_spacing=0.8))
+        inner.append(card.mono(632, 350, "HANDS → SKILLS", size=9.5, fill=BUTTER, anchor="end", letter_spacing=0.8))
+        inner.append('<rect x="28" y="357" width="604" height="3.2" rx="1.6" fill="#26292E"/>')
+        bar_anim = "" if STATIC else '<animate attributeName="width" values="0;604" dur="6s" repeatCount="indefinite"/>'
+        inner.append(f'<rect x="28" y="357" width="380" height="3.2" rx="1.6" fill="url(#itachiBeam)">{bar_anim}</rect>')
+
         card.add(
             f'<g clip-path="url(#itachiClip)">'
-            f'<image href="{i_uri}" x="30" y="24" width="532" height="307" preserveAspectRatio="xMidYMid slice"/>'
-            f"</g>"
+            f'<svg x="30" y="24" width="532" height="307" viewBox="0 0 660 380" preserveAspectRatio="xMidYMid slice">'
+            + "".join(inner)
+            + "</svg></g>"
         )
-        pulse_op = "" if STATIC else '<animate attributeName="stroke-opacity" values="0.35;0.85;0.35" dur="4s" repeatCount="indefinite"/>'
+
+        pulse_op = "" if STATIC else '<animate attributeName="stroke-opacity" values="0.35;0.9;0.35" dur="4s" repeatCount="indefinite"/>'
         card.add(
             f'<rect x="30" y="24" width="532" height="307" rx="16" stroke="#E2383F" stroke-opacity="0.45" stroke-width="1.4">{pulse_op}</rect>'
         )

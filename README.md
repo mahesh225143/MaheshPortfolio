@@ -73,7 +73,7 @@
 <p align="center"><a href="https://github.com/mahesh225143"><img src="profile/cards/11g-project-7.svg?v=9" width="49%" alt="WBS-Code-Automation" /></a> <a href="https://github.com/mahesh225143"><img src="profile/cards/11h-project-8.svg?v=9" width="49%" alt="Request-Ack-Multi-Sync" /></a></p>
 
 <p align="center">
-  <img src="profile/cards/12-connect.svg?v=9" width="100%" alt="Join The Squad — Connect with Mahesh" />
+  <img src="profile/cards/12-connect.svg?v=14" width="100%" alt="Join The Squad — Connect with Mahesh" />
 </p>
 
 <p align="center"><a href="mailto:maheshjob1234@gmail.com"><img src="profile/cards/12a-btn-email.svg?v=9" width="13.4%" alt="Email" /></a> <a href="https://www.linkedin.com/in/mahesh225"><img src="profile/cards/12b-btn-linkedin.svg?v=9" width="13.4%" alt="LinkedIn" /></a> <a href="https://github.com/mahesh225143"><img src="profile/cards/12c-btn-github.svg?v=9" width="13.4%" alt="GitHub" /></a> <a href="https://leetcode.com/u/mahesh225143/"><img src="profile/cards/12d-btn-leetcode.svg?v=9" width="13.4%" alt="LeetCode" /></a> <a href="https://www.geeksforgeeks.org/profile/maheshpallt19w?from=explore"><img src="profile/cards/12e-btn-geeksforgeeks.svg?v=9" width="13.4%" alt="GeeksforGeeks" /></a> <a href="https://www.codechef.com/users/mahesh225143"><img src="profile/cards/12f-btn-codechef.svg?v=9" width="13.4%" alt="CodeChef" /></a> <a href="https://www.hackerrank.com/profile/mahesh225143"><img src="profile/cards/12g-btn-hackerrank.svg?v=9" width="13.4%" alt="HackerRank" /></a></p>
